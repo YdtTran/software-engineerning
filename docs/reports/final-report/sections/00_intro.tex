@@ -1,50 +1,33 @@
 % ===================================================
-% MỞ ĐẦU: THÔNG TIN NHÓM, PHÂN CÔNG VÀ THUẬT NGỮ
+% MỞ ĐẦU: GIỚI THIỆU, THUẬT NGỮ VÀ PHÂN CÔNG THÀNH VIÊN
 % Nguồn: GLOSSARY.md, docs/architecture/DEVELOPMENT_GUIDE.md,
 %        docs/architecture/API_CONTRACTS.md, app/src/app.js
 % ===================================================
-\section*{Mở đầu: Giới thiệu, Phân công và Thuật ngữ Hệ thống}
-\addcontentsline{toc}{section}{Mở đầu: Giới thiệu, Phân công và Thuật ngữ Hệ thống}
+\section*{Mở đầu: Giới thiệu, Thuật ngữ và Phân công Thành viên}
+\addcontentsline{toc}{section}{Mở đầu: Giới thiệu, Thuật ngữ và Phân công Thành viên}
 
-Báo cáo này trình bày quá trình phân tích yêu cầu, thiết kế hệ thống, hiện thực sản phẩm khả dụng tối thiểu (MVP) và kiểm thử cho đề tài \textbf{Smart E-Mobility Hub -- Hệ thống Điều phối Phương tiện Điện ĐHQG-HCM} trong học phần \textit{Công nghệ Phần mềm (CO3001 -- HK261)}. Tài liệu gồm sáu chương theo tiến trình đồ án: đặc tả yêu cầu và Use Case (Chương~1), mô hình động và thiết kế giao diện (Chương~2), kiến trúc hệ thống, mô hình lớp và cơ sở dữ liệu (Chương~3), hiện thực MVP, kiểm thử và trình diễn (Chương~4), đánh giá kết quả và bài học kinh nghiệm (Chương~5), cùng phần khai báo sử dụng Generative AI và quản trị nhóm (Chương~6).
+Báo cáo này trình bày quá trình phân tích yêu cầu, thiết kế hệ thống, hiện thực sản phẩm khả dụng tối thiểu (MVP) và kiểm thử cho đề tài \textbf{Smart E-Mobility Hub -- Hệ thống Điều phối Phương tiện Điện ĐHQG-HCM} trong học phần \textit{Công nghệ Phần mềm (CO3001 -- HK261)}. Các chương đi theo đúng trình tự các lần nộp của đề bài: đặc tả yêu cầu và Use Case (Chương~1, Submission~\#1), mô hình động và thiết kế giao diện (Chương~2, Submission~\#2), kiến trúc và thiết kế chi tiết (Chương~3, Submission~\#3), hiện thực MVP, kiểm thử và trình diễn theo chuỗi màn hình (Chương~4), khai báo sử dụng Generative AI và tổ chức nhóm (Chương~5), và cuối cùng là đánh giá mức độ đáp ứng yêu cầu, bài học kinh nghiệm và hướng phát triển (Chương~6).
 
-Về mặt kỹ thuật, phiên bản MVP được xây dựng theo kiến trúc mô-đun nguyên khối trên nền Node.js, Express và SQLite, gồm ba phân hệ nghiệp vụ độc lập là \textit{Vận hành (Operations)}, \textit{Thuê xe \& Mô phỏng (Mobility \& Simulation)} và \textit{Đỗ \& Sạc (Parking \& Charging)}. Các tương tác với phần cứng trạm khóa và trụ sạc được mô phỏng trong tiến trình máy chủ; phạm vi giới hạn và mức độ hoàn thiện của từng phần được trình bày rõ ở các chương tiếp theo.
-
-\subsection*{Phân công Trách nhiệm Thành viên}
-
-Nhóm phân công song song theo bốn mảng công việc chính và thống nhất giao tiếp qua hợp đồng REST API cùng giao diện nội bộ giữa các phân hệ. \Cref{tab:team-ownership} tổng hợp nhiệm vụ của từng thành viên.
-
-\begin{table}[H]
-\centering\small
-\caption{Phân công trách nhiệm và tỷ lệ đóng góp của các thành viên}
-\label{tab:team-ownership}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{1.6cm}}
-\toprule
-\textbf{Phân hệ} & \textbf{Phụ trách (MSSV)} & \textbf{Công việc chính} & \textbf{Đóng góp} \\
-\midrule
-Project Owner · UX/UI & Trần Đình Ý (2414100) & Thiết kế giao diện người dùng và giao diện vận hành trên điện thoại, web (26 màn hình bản mẫu) cùng luồng chuyển màn hình. & \textit{[Chờ XN]} \\
-\addlinespace[4pt]
-Bãi đỗ và Sạc & Trần Văn Minh Triết (2413603) & Phát triển nghiệp vụ đặt chỗ đỗ, ghi nhận xe vào/ra, lập lịch sạc, lược đồ dữ liệu đỗ--sạc và ứng dụng Android. & \textit{[Chờ XN]} \\
-\addlinespace[4pt]
-Vận hành & Nguyễn Thanh Duy (2410536) & Phát triển chức năng giám sát mạng lưới Hub, quản lý tài nguyên, điều chuyển xe, xử lý sự cố và tầng SQLite dùng chung. & \textit{[Chờ XN]} \\
-\addlinespace[4pt]
-Thuê xe \& Mô phỏng & Nguyễn Đình Minh (2412079) & Phát triển luồng tìm Hub, giữ--nhận--trả xe, mô phỏng \textit{What-if} và tích hợp bảng điều khiển vận hành trên web. & \textit{[Chờ XN]} \\
-\bottomrule
-\end{tabularx}
-\end{table}
+Về mặt kỹ thuật, phiên bản MVP được xây dựng theo kiến trúc mô-đun nguyên khối trên nền Node.js, Express và SQLite, gồm ba phân hệ nghiệp vụ là \textit{Vận hành (Operations)}, \textit{Thuê xe \& Mô phỏng (Mobility \& Simulation)} và \textit{Đỗ \& Sạc (Parking \& Charging)}. Các tương tác với phần cứng trạm khóa và trụ sạc được mô phỏng trong tiến trình máy chủ.
 
 \subsection*{Bảng Thuật ngữ và Ký hiệu Chuyên ngành}
 
 \Cref{tab:glossary} chuẩn hóa các thuật ngữ miền nghiệp vụ và kỹ thuật được sử dụng xuyên suốt báo cáo.
 
-\begin{table}[H]
-\centering\small
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{\dimexpr\textwidth-4.2cm-4\tabcolsep\relax}}
 \caption{Thuật ngữ chuyên ngành và khái niệm miền nghiệp vụ cốt lõi}
-\label{tab:glossary}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}X}
+\label{tab:glossary} \\
 \toprule
 \textbf{Thuật ngữ / Ký hiệu} & \textbf{Định nghĩa chuẩn hóa trong hệ thống} \\
 \midrule
+\endfirsthead
+\toprule
+\textbf{Thuật ngữ / Ký hiệu} & \textbf{Định nghĩa chuẩn hóa trong hệ thống (tiếp theo)} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
 \textbf{User / Student} & Người dùng cuối (điển hình là sinh viên) tìm kiếm Hub, đặt, nhận/trả xe dùng chung, đặt chỗ đỗ và gửi yêu cầu sạc cho xe cá nhân. \\
 \addlinespace[3pt]
 \textbf{Operator} & Nhân viên vận hành giám sát mạng lưới Hub, quản trị tài nguyên, điều chuyển xe, xử lý sự cố, điều phối lịch sạc và chạy mô phỏng. \\
@@ -62,6 +45,28 @@ Thuê xe \& Mô phỏng & Nguyễn Đình Minh (2412079) & Phát triển luồng
 \textbf{Idempotency-Key} & Khóa định danh chống lặp gắn kèm các yêu cầu ghi HTTP, giúp phát lại kết quả an toàn khi mạng chập chờn mà không tạo giao dịch trùng lặp. \\
 \addlinespace[3pt]
 \textbf{Immutable Snapshot} & Bản chụp trạng thái toàn mạng lưới tại một thời điểm dùng riêng cho bộ máy mô phỏng \textit{What-if}, bảo đảm không làm biến đổi dữ liệu vận hành thực tế. \\
+\end{longtable}
+}
+
+\subsection*{Phân công Trách nhiệm Thành viên}
+
+Nhóm phân công song song theo bốn lĩnh vực công việc và thống nhất giao tiếp qua hợp đồng REST API cùng giao diện nội bộ giữa các phân hệ. \Cref{tab:team-ownership} tổng hợp công việc chính, các Use Case mỗi thành viên phụ trách đặc tả và mức độ hoàn thành.
+
+\begin{table}[H]
+\centering\small
+\caption{Phân công trách nhiệm và mức độ hoàn thành của các thành viên}
+\label{tab:team-ownership}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{1.4cm}}
+\toprule
+\textbf{Lĩnh vực} & \textbf{Phụ trách (MSSV)} & \textbf{Công việc chính} & \textbf{Hoàn thành} \\
+\midrule
+Project Owner · UX/UI & Trần Đình Ý (2414100) & Thiết kế giao diện người dùng và giao diện vận hành trên điện thoại, web (26 màn hình bản mẫu) cùng luồng chuyển màn hình. \newline \textbf{Use Case phụ trách:} 2 Use Case tổng quát, \texttt{UC07}, \texttt{UC14}. & Đạt \\
+\addlinespace[4pt]
+Bãi đỗ và Sạc & Trần Văn Minh Triết (2413603) & Phát triển nghiệp vụ đặt chỗ đỗ, ghi nhận xe vào/ra, lập lịch sạc, lược đồ dữ liệu đỗ--sạc và ứng dụng Android. \newline \textbf{Use Case phụ trách:} \texttt{UC05}, \texttt{UC06}, \texttt{UC12}, \texttt{UC13}. & Đạt \\
+\addlinespace[4pt]
+Vận hành & Nguyễn Thanh Duy (2410536) & Phát triển chức năng giám sát mạng lưới Hub, quản lý tài nguyên, điều chuyển xe, xử lý sự cố và tầng SQLite dùng chung. \newline \textbf{Use Case phụ trách:} \texttt{UC01}--\texttt{UC04}. & Đạt \\
+\addlinespace[4pt]
+Thuê xe \& Mô phỏng & Nguyễn Đình Minh (2412079) & Phát triển luồng tìm Hub, giữ--nhận--trả xe, mô phỏng \textit{What-if} và tích hợp bảng điều khiển vận hành trên web. \newline \textbf{Use Case phụ trách:} \texttt{UC08}--\texttt{UC11}. & Đạt \\
 \bottomrule
 \end{tabularx}
 \end{table}

@@ -1,0 +1,47 @@
+% ===================================================
+% CHƯƠNG 5: KHAI BÁO GENERATIVE AI VÀ TỔ CHỨC NHÓM (BẮT BUỘC)
+% Nguồn: docs/references/04_BTL_SoftwareEngineering_HK261.pdf (trang 4-6), PROJECT_SPECIFICATION.md (§7-8),
+%        AGENTS.md, GEMINI.md, .agents/skills/
+% ===================================================
+\section{Khai báo Sử dụng Generative AI và Tổ chức Nhóm}\label{sec:genai-chapter}
+
+\subsection{Khai báo Sử dụng Generative AI}\label{sec:genai}
+
+Theo quy định của học phần, nhóm khai báo công cụ, phạm vi và mức độ đóng góp của Generative AI trong đồ án. AI được dùng như công cụ hỗ trợ tìm ý tưởng, tham khảo và soạn nháp; mọi quyết định nghiệp vụ, kiến trúc và nội dung cuối cùng do nhóm phân tích, chỉnh sửa và chịu trách nhiệm. Mức đóng góp được quy ước theo ba bậc: \textbf{Thấp} -- AI chỉ gợi ý ý tưởng hoặc phương án, nhóm tự viết nội dung; \textbf{Trung bình} -- AI soạn bản nháp, nhóm sửa lại và kiểm chứng; \textbf{Cao} -- nội dung do AI tạo được giữ gần như nguyên văn (nhóm không sử dụng ở mức này).
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{4.4cm} >{\centering\arraybackslash}p{1.4cm}}
+\caption{Khai báo công cụ, phạm vi và mức độ đóng góp của Generative AI} \label{tab:genai-declaration} \\
+\toprule
+\textbf{Phạm vi} & \textbf{Công cụ} & \textbf{AI hỗ trợ} & \textbf{Nhóm tự phân tích và quyết định} & \textbf{Mức} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Phạm vi} & \textbf{Công cụ} & \textbf{AI hỗ trợ} & \textbf{Nhóm tự phân tích và quyết định} & \textbf{Mức} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Tìm ý tưởng Use Case và yêu cầu & Gemini, Claude & Gợi ý danh sách chức năng cho sinh viên và nhân viên vận hành, các tác nhân, tình huống ngoại lệ (tranh chấp đặt chỗ, xe hỏng giữa chuyến, trụ sạc lỗi) và các kịch bản What-if mẫu. & Đối chiếu với đề bài để chọn 14 Use Case cốt lõi cùng các nhánh hủy/mở rộng; tự đặt chính sách nghiệp vụ (giữ xe 15 phút, ngưỡng pin 20\%, ngân sách công suất 85\%); phân biệt cam kết đặt chỗ, chiếm dụng vật lý và phiên sạc; viết đặc tả 11 trường cho từng luồng. & Thấp \\
+\midrule
+Lựa chọn công nghệ (CSDL, máy chủ, ứng dụng) & Gemini, Claude & So sánh phương án: SQLite, PostgreSQL hoặc dữ liệu cố định trong mã; Node.js/Express với các nền tảng máy chủ khác; \textit{Modular Monolith} với vi dịch vụ; ứng dụng Native Android với web; các thư viện bản đồ mã nguồn mở. & Chọn Node.js/Express, SQLite qua \textit{repository adapter}, Native Android (Kotlin) và giao diện web thuần theo quy mô MVP và năng lực nhóm; ghi lý do thành các quyết định \texttt{DV-01}--\texttt{DV-07} (\Cref{tab:arch-decisions}). & Thấp \\
+\midrule
+Soạn sơ đồ UML & Gemini, Codex, Claude Code & Sinh khung PlantUML/Draw.io cho sơ đồ Use Case, tuần tự, hoạt động, trạng thái và lớp; rà lỗi ký pháp theo bộ quy tắc của nhóm. & Thiết kế luồng, điều kiện rẽ nhánh, trạng thái và bội số; đối chiếu ký pháp với slide CO3001 (Ch3, Ch6, Ch7); chỉnh bố cục và kiểm tra tính nhất quán giữa đặc tả và sơ đồ. & Trung bình \\
+\midrule
+Lập trình, gỡ lỗi và kiểm thử & Codex, Claude Code, Gemini & Gợi ý mã mẫu, khung kiểm thử tự động và hướng xử lý lỗi khi tích hợp. & Thiết kế nghiệp vụ, giao dịch và cơ chế chống tranh chấp; rà soát từng thay đổi qua pull request; chạy bộ kiểm thử tự động và khoảng 2 giờ kiểm thử thủ công trên Android/web. & Trung bình \\
+\midrule
+Biên tập báo cáo & Claude Code & Đối chiếu báo cáo với yêu cầu đề bài, đề xuất lược bỏ các bảng trùng lặp, chỉnh câu chữ và soạn nháp phần khai báo này. & Quyết định cấu trúc cuối cùng, xác nhận số liệu và phân công, duyệt toàn bộ nội dung trước khi nộp. & Trung bình \\
+\end{longtable}
+}
+
+Để bảo đảm nội dung do AI hỗ trợ là chính xác và nhóm hiểu rõ những gì đã nộp, nhóm áp dụng các biện pháp kiểm soát sau:
+\begin{itemize}[leftmargin=*,nosep]
+    \item \textbf{Nguồn chuẩn cố định:} Tệp quy tắc dự án (\texttt{AGENTS.md}) buộc mọi trợ lý AI đọc đề bài, slide môn học và đặc tả của nhóm trước khi đề xuất thay đổi, đồng thời giữ ổn định mã Use Case \texttt{UC01--UC14}. Khi có mâu thuẫn, đề bài quyết định yêu cầu và slide quyết định ký pháp.
+    \item \textbf{Kiểm chứng bằng thực thi:} Mọi thay đổi mã đều phải qua bộ kiểm thử tự động và chạy thử trên bản demo trước khi hợp nhất.
+    \item \textbf{Chịu trách nhiệm theo người phụ trách:} Mỗi thành viên rà soát và trình bày được phần Use Case, sơ đồ và mã nguồn mình phụ trách (\Cref{tab:team-ownership}).
+\end{itemize}
+
+\subsection{Tổ chức Làm việc Nhóm}\label{sec:teamwork}
+
+Nhóm làm việc theo bốn lĩnh vực ở \Cref{tab:team-ownership}; giữa các lĩnh vực, nhóm chốt trước hợp đồng REST API và giao diện nội bộ để phát triển song song. Mã nguồn và tài liệu được quản lý chung trên một kho GitHub từ ngày 28/10/2026: mỗi phần việc được thực hiện trên nhánh riêng và hợp nhất qua pull request (21 pull request đã hợp nhất tính đến ngày 05/12/2026), giúp các thành viên rà soát chéo trước khi đưa vào nhánh chính. Mức độ hoàn thành của từng thành viên được nhóm thống nhất đánh giá tại \Cref{tab:team-ownership}.
+% Có thể bổ sung: lịch họp hằng tuần và biên bản họp (đề bài, mục Team meeting & meeting minutes).

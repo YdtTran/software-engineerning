@@ -20,9 +20,43 @@
 \usepackage{caption,float}
 \usepackage[export]{adjustbox}
 
+% Floats: cho phép xếp nhiều hình trên một trang, hình không trôi ra khỏi chương của nó
+\usepackage[section]{placeins}
+\makeatletter
+\setlength{\@fptop}{0pt}                   % trang chỉ có hình: dồn hình lên đầu trang
+\setlength{\@fpsep}{12pt plus 1fil}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\setlength{\textfloatsep}{14pt plus 4pt minus 4pt}
+\setlength{\floatsep}{12pt plus 4pt minus 2pt}
+
+% Sơ đồ rộng: cho phép lấn đều sang hai lề (tối đa 1.10\textwidth) để chữ trong sơ đồ dễ đọc hơn
+\newcommand{\widegraphics}[2][]{\makebox[\textwidth][c]{\includegraphics[#1]{#2}}}
+
+% Line breaking: tinh chỉnh khoảng cách chữ và cho phép giãn dòng khi gặp cụm mã dài
+\usepackage{microtype}
+\setlength{\emergencystretch}{2em}
+
 % References
 % Use \Cref{} instead of \ref{}
 \usepackage[nameinlink]{cleveref}
+\crefname{table}{bảng}{bảng}
+\Crefname{table}{Bảng}{Bảng}
+\crefname{figure}{hình}{hình}
+\Crefname{figure}{Hình}{Hình}
+\crefname{section}{chương}{chương}
+\Crefname{section}{Chương}{Chương}
+\crefname{subsection}{mục}{mục}
+\Crefname{subsection}{Mục}{Mục}
+\crefname{appendix}{phụ lục}{phụ lục}
+\Crefname{appendix}{Phụ lục}{Phụ lục}
 
 % ===================================================
 % THÔNG TIN TRANG BÌA (COVER CONFIGURATION)
@@ -49,7 +83,6 @@
 \tableofcontents
 \listoffigures
 \listoftables
-\lstlistoflistings
 \pagestyle{empty}
 \clearpage
 
@@ -72,10 +105,15 @@
 \input{sections/04_mvp_testing_demo}
 \clearpage
 
-\input{sections/05_evaluation_lessons}
+\input{sections/05_genai_teamwork}
 \clearpage
 
-\input{sections/06_genai_teamwork}
+\input{sections/06_evaluation_lessons}
+\clearpage
+
+% Phụ lục
+\appendix
+\input{sections/A_install_guide}
 
 % Tài liệu tham khảo (nếu dùng BibTeX)
 % \bibliographystyle{plain}

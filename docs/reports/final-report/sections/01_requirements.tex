@@ -6,7 +6,7 @@
 % ===================================================
 \section{Đặc tả Yêu cầu Hệ thống và Mô hình hóa Use Case}
 
-\subsection{Bối cảnh và Phạm vi Dự án}
+\subsection{Bối cảnh và Phạm vi Dự án}\label{sec:context}
 
 \subsubsection*{Bối cảnh Thực tiễn}
 Tại Khu đô thị Đại học Quốc gia TP. Hồ Chí Minh (ĐHQG-HCM), nhu cầu di chuyển hàng ngày của sinh viên phân tán giữa các khu ký túc xá, thư viện, giảng đường các trường thành viên và điểm trung chuyển xe buýt hoặc Ga Metro Tuyến số~1. Phương tiện cá nhân giúp sinh viên chủ động đi thẳng đến lớp nhưng không phải ai cũng sở hữu xe; trong khi đó, xe buýt chỉ phục vụ theo tuyến và điểm dừng cố định, vẫn để lại những chặng cuối khó tiếp cận trong khuôn viên khu đô thị.
@@ -26,29 +26,18 @@ Kế thừa mô hình xe đạp công cộng nhận và trả theo trạm đã t
 \end{itemize}
 
 \subsubsection*{Mục tiêu Kỹ thuật và Ranh giới Hệ thống}
-Hệ thống \textbf{Smart E-Mobility Hub} hướng tới năm mục tiêu kỹ thuật: (i) quản lý vòng đời đa thực thể (phương tiện, chỗ đỗ, cổng sạc) gần thời gian thực; (ii) phân bổ tài nguyên nguyên tử chống \textit{double-booking}; (iii) lập lịch sạc ưu tiên theo ngưỡng công suất Hub; (iv) điều phối tái cân bằng phương tiện giữa các Hub; và (v) mô phỏng \textit{What-if Simulation} với 5 kịch bản giả định. Ranh giới hệ thống được xác lập tại \Cref{tab:system-scope}.
+Hệ thống \textbf{Smart E-Mobility Hub} hướng tới năm mục tiêu kỹ thuật: (i) quản lý vòng đời đa thực thể (phương tiện, chỗ đỗ, cổng sạc) gần thời gian thực; (ii) phân bổ tài nguyên nguyên tử chống \textit{double-booking}; (iii) lập lịch sạc ưu tiên theo ngưỡng công suất Hub; (iv) điều phối tái cân bằng phương tiện giữa các Hub; và (v) mô phỏng \textit{What-if Simulation} với 5 kịch bản giả định. Ranh giới hệ thống được xác lập như sau:
+\begin{itemize}[leftmargin=*,nosep]
+    \item \textbf{Trong phạm vi:} Quản lý trạng thái nghiệp vụ và bất biến miền; thuật toán phân bổ tài nguyên, khóa giữ chỗ (\textit{Reservation \& Locking}) và kiểm soát đồng thời; lập lịch hàng đợi sạc thông minh; giám sát mạng lưới, xử lý sự cố và điều chuyển xe liên Hub; bộ máy mô phỏng sự kiện rời rạc (\textit{Discrete-Event Simulation}); ứng dụng di động cho User và giao diện vận hành Web/Mobile cho Operator.
+    \item \textbf{Ngoài phạm vi:} Không chế tạo phần cứng IoT vật lý (sử dụng bộ mô phỏng thiết bị \texttt{SimulatedDock} / dữ liệu giả lập theo đúng cho phép của đề bài); không dựng bản đồ đồ họa 3D phức tạp (sử dụng tọa độ 2D/OpenFreeMap); không tích hợp cổng thanh toán thương mại, hệ thống nợ phí, điểm uy tín hay đăng ký tài khoản tự do trong phạm vi MVP.
+\end{itemize}
 
-\begin{table}[H]
-\centering
-\caption{Ranh giới phạm vi hệ thống}
-\label{tab:system-scope}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X}
-\toprule
-\textbf{Phân loại} & \textbf{Thành phần và phạm vi xử lý} \\
-\midrule
-\textbf{Trong phạm vi (In-Scope)} & Quản lý trạng thái nghiệp vụ và bất biến miền; thuật toán phân bổ tài nguyên, khóa giữ chỗ (\textit{Reservation \& Locking}) và kiểm soát đồng thời; lập lịch hàng đợi sạc thông minh; giám sát mạng lưới, xử lý sự cố và điều chuyển xe liên Hub; bộ máy mô phỏng sự kiện rời rạc (\textit{Discrete-Event Simulation}); ứng dụng di động cho User và giao diện vận hành Web/Mobile cho Operator. \\
-\addlinespace[4pt]
-\textbf{Ngoài phạm vi (Out-of-Scope)} & Không chế tạo phần cứng IoT vật lý (sử dụng bộ mô phỏng thiết bị \texttt{SimulatedDock} / dữ liệu giả lập theo đúng cho phép của đề bài); không dựng bản đồ đồ họa 3D phức tạp (sử dụng tọa độ 2D/OpenFreeMap); không tích hợp cổng thanh toán thương mại, hệ thống nợ phí, điểm uy tín hay đăng ký tài khoản tự do trong phạm vi MVP. \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\subsection{Phân tích Bên liên quan và Tác nhân Hệ thống}
+\subsection{Phân tích Bên liên quan và Tác nhân Hệ thống}\label{sec:stakeholders}
 
 \subsubsection*{Phân tích Các bên Liên quan}
 Nhóm xác định năm nhóm bên liên quan chính tác động và thụ hưởng từ hệ thống như tổng hợp tại \Cref{tab:stakeholders}.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \caption{Phân tích các bên liên quan}
 \label{tab:stakeholders}
@@ -77,41 +66,18 @@ Tuân thủ quy chuẩn UML của học phần, hệ thống xác định bốn 
     \item \textbf{Ranh giới phân hệ mô phỏng:} Bộ máy mô phỏng \textit{What-if} là phân hệ nội tại nằm bên trong biên hệ thống do \texttt{Operator} kích hoạt thông qua \texttt{UC13} và \texttt{UC14}, không mô hình hóa thành tác nhân độc lập.
 \end{itemize}
 
-\subsection{Mô hình Use Case Toàn hệ thống và Theo Luồng Nghiệp vụ}
+\subsection{Mô hình Use Case Toàn hệ thống và Theo Luồng Nghiệp vụ}\label{sec:uc-model}
 
-Mô hình Use Case gồm \textbf{1 sơ đồ tổng quan toàn hệ thống} (\Cref{fig:uc-system}) và \textbf{6 sơ đồ phân rã theo luồng nghiệp vụ}. Toàn bộ mô hình bao phủ \textbf{25 Use Cases} (14 ca sử dụng cốt lõi \texttt{UC01--UC14}, 4 ca mở rộng có mã định danh \texttt{UC07A}, \texttt{UC10A}, \texttt{UC10B}, \texttt{UC11A} cùng 7 ca hủy/mở rộng tác vụ) và \textbf{4 tác nhân}. Mỗi ca sử dụng xuất hiện ở đúng một luồng nghiệp vụ như tổng hợp tại \Cref{tab:uc-workflows}; riêng \texttt{UC06} (\textit{Manage Parking Reservation}) đại diện cho ba tương tác vòng đời độc lập (\texttt{UC06-S1}, \texttt{UC06-S2}, \texttt{UC06-S3}).
+Mô hình Use Case gồm \textbf{1 sơ đồ tổng quan toàn hệ thống} (\Cref{fig:uc-system}) và \textbf{6 sơ đồ phân rã theo luồng nghiệp vụ}. Toàn bộ mô hình bao phủ \textbf{25 Use Cases} (14 ca sử dụng cốt lõi \texttt{UC01--UC14}, 4 ca mở rộng có mã định danh \texttt{UC07A}, \texttt{UC10A}, \texttt{UC10B}, \texttt{UC11A} cùng 7 ca hủy/mở rộng tác vụ) và \textbf{4 tác nhân}. Mỗi ca sử dụng thuộc đúng một luồng nghiệp vụ; riêng \texttt{UC06} (\textit{Manage Parking Reservation}) đại diện cho ba tương tác vòng đời độc lập (\texttt{UC06-S1}, \texttt{UC06-S2}, \texttt{UC06-S3}).
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
-        \includegraphics[width=0.90\textwidth,height=0.80\textheight,keepaspectratio]{graphics/diagrams/system_use_cases.png}
+        \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{graphics/diagrams/system_use_cases.png}
     \caption{Sơ đồ Use Case tổng quan hệ thống Smart E-Mobility Hub (25 Use Cases, 4 tác nhân)}
     \label{fig:uc-system}
 \end{figure}
 
-\begin{table}[H]
-\centering\small
-\caption{Phân bố 25 Use Cases qua 6 luồng nghiệp vụ}
-\label{tab:uc-workflows}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} >{\centering\arraybackslash}p{1.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\small}p{2.6cm}}
-\toprule
-\textbf{Luồng nghiệp vụ} & \textbf{Số UC} & \textbf{Các Use Cases thuộc luồng} & \textbf{Hình minh họa} \\
-\midrule
-1. Thuê và Trả xe & 8 & \texttt{UC01}, \texttt{UC02}, \texttt{UC03}, Cancel Vehicle Reservation, \texttt{UC04}, Report Vehicle Damage ($\ll$extend$\gg$ \texttt{UC04}), \texttt{UC05}, \texttt{UC11A} & \Cref{fig:uc-wf-rental} \\
-\addlinespace[3pt]
-2. Đặt chỗ Đỗ xe & 2 & \texttt{UC06} (gồm \texttt{UC06-S1/S2/S3}), Cancel Parking Reservation & \Cref{fig:uc-wf-parking} \\
-\addlinespace[3pt]
-3. Yêu cầu và Điều phối Sạc & 5 & \texttt{UC07}, Cancel Charging Request, \texttt{UC07A}, \texttt{UC12}, Override Charging Schedule ($\ll$extend$\gg$ \texttt{UC12}) & \Cref{fig:uc-wf-charging} \\
-\addlinespace[3pt]
-4. Vận hành Hub & 3 & \texttt{UC08}, \texttt{UC09}, \texttt{UC11} & \Cref{fig:uc-wf-ops} \\
-\addlinespace[3pt]
-5. Điều chuyển Xe & 3 & \texttt{UC10}, \texttt{UC10A}, \texttt{UC10B} & \Cref{fig:uc-wf-redist} \\
-\addlinespace[3pt]
-6. Mô phỏng What-if & 4 & \texttt{UC13} ($\ll$include$\gg$ \texttt{UC14}), \texttt{UC14}, Export Simulation Results ($\ll$extend$\gg$ \texttt{UC14}), Apply Coordination Recommendations ($\ll$extend$\gg$ \texttt{UC14}) & \Cref{fig:uc-wf-sim} \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Danh mục đầy đủ 25 Use Cases kèm tác nhân tham gia và luồng nghiệp vụ tương ứng được tổng hợp tại \Cref{tab:uc-catalog}.
+Danh mục 25 Use Cases kèm tác nhân tham gia và luồng nghiệp vụ được tổng hợp tại \Cref{tab:uc-catalog}; người phụ trách đặc tả từng Use Case được ghi tại \Cref{tab:team-ownership}.
 
 \begin{longtable}{>{\centering\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash\small}p{4.5cm}}
 \caption{Danh mục 25 Use Cases và các kịch bản vòng đời hệ thống} \label{tab:uc-catalog} \\
@@ -157,7 +123,7 @@ Danh mục đầy đủ 25 Use Cases kèm tác nhân tham gia và luồng nghi�
 \textit{--} & Apply Coordination Recommendations & ($\ll$extend$\gg$ \texttt{UC14}) & Mô phỏng What-if (mở rộng \texttt{UC14}) \\
 \end{longtable}
 
-\subsection{Đặc tả Use Case theo 6 Luồng Nghiệp vụ}
+\subsection{Đặc tả Use Case theo 6 Luồng Nghiệp vụ}\label{sec:uc-spec}
 
 Mỗi trong \textbf{6 sơ đồ luồng nghiệp vụ} dưới đây được trình bày kèm \textbf{1 bảng đặc tả tổng hợp đủ 11 trường chuẩn} (Mã luồng và thành phần, Tên luồng, Mô tả, Tác nhân, Kích hoạt, Tiền điều kiện, Hậu điều kiện, Luồng sự kiện chính, Luồng rẽ nhánh, Luồng ngoại lệ và Ghi chú), giúp người đọc đối chiếu trực tiếp giữa mô hình đồ họa và hợp đồng nghiệp vụ mà không lặp lại bảng rời cho từng Use Case đơn lẻ.
 
@@ -363,7 +329,7 @@ Ghi chú & Ngưỡng pin $\ge 80\%$ khi chọn/xuất xe là chính sách nhóm;
 
 \begin{figure}[H]
     \centering
-        \includegraphics[width=0.90\textwidth,height=0.48\textheight,keepaspectratio]{graphics/diagrams/workflow_what_if_simulation.png}
+        \includegraphics[width=0.70\textwidth,height=0.48\textheight,keepaspectratio]{graphics/diagrams/workflow_what_if_simulation.png}
     \caption{Sơ đồ Use Case luồng Mô phỏng What-if}
     \label{fig:uc-wf-sim}
 \end{figure}
@@ -395,7 +361,7 @@ Ghi chú & Năm tình huống mẫu trong đề bài là ví dụ định hướ
 \end{longtable}
 }
 
-\subsection{Yêu cầu Phi chức năng và Quy tắc Nghiệp vụ}
+\subsection{Yêu cầu Phi chức năng và Quy tắc Nghiệp vụ}\label{sec:nfr}
 
 Hệ thống đối chiếu khung chất lượng ISO/IEC~25010 với sáu nhóm yêu cầu phi chức năng định lượng (\Cref{tab:nfrs}) cùng các quy tắc nghiệp vụ \texttt{BR01--BR17} và giới hạn mô hình \texttt{LIM-01} (\Cref{tab:business-rules}). Trong phạm vi MVP, các tiêu chí về đồng thời (\texttt{NFR-CD01..02}), phục hồi trạng thái bền vững, ngưỡng hiển thị giao diện (\texttt{NFR-UA01..02}) và phân quyền phiên (\texttt{NFR-SE01..02}) đã được kiểm chứng qua mã nguồn và kiểm thử tự động; các ngưỡng thời gian phản hồi ($\le 2\,\text{s}$, $\le 5\,\text{s}$) và độ sẵn sàng ($\ge 99{,}5\%$) là chỉ tiêu thiết kế, chưa đo tải trên hạ tầng thực tế.
 
@@ -452,12 +418,12 @@ Phân quyền và Bảo mật & \texttt{NFR-SE01..02} & 100\% endpoint vận hà
 \texttt{BR16--BR17} & Mô phỏng What-if chạy trên bản chụp bất biến (\textit{Sandbox}), không tác động dữ liệu thật; khuyến nghị phải đi kèm chỉ số cải thiện dự kiến. \\
 \end{longtable}
 
-\subsection{Yêu cầu Chức năng Phi tương tác}
+\subsection{Yêu cầu Chức năng Phi tương tác}\label{sec:nonint-fr}
 
 Hệ thống thiết kế 4 cơ chế tự động không phụ thuộc thao tác trực tiếp của tác nhân (\textit{Non-Interactive Functional Requirements}). Tình trạng hiện thực cụ thể trong mã nguồn MVP như sau:
 \begin{enumerate}[leftmargin=*,nosep]
     \item \textbf{\texttt{FR-NI01} -- Tiến trình Hủy Đặt chỗ Quá hạn:} Đã hiện thực bằng hai bộ đếm chu kỳ 30 giây trong \texttt{app/src/demo-server.js} gọi \texttt{rentalService.\allowbreak expireReservations()} và \texttt{parkingService.\allowbreak runExpiryScan()}, chuyển các phiếu quá hạn chưa nhận xe/chưa check-in sang \texttt{Expired} mà không tác động tới chiếm dụng vật lý hay phiếu có \texttt{pickup\_claimed=1}.
     \item \textbf{\texttt{FR-NI02} -- Cập nhật Pin và Telemetry:} Trong bản MVP, cập nhật mức pin được thực hiện qua \texttt{PATCH /api/v1/\allowbreak operations/\allowbreak resources/:id} và đầu ra của \texttt{SimulatedDock} / \texttt{Simulated\allowbreak Device\allowbreak Adapter} thay vì chạy tiến trình nền suy giảm pin liên tục.
     \item \textbf{\texttt{FR-NI03} -- Bộ Đánh giá Cảnh báo Sức chứa Hub:} \texttt{Monitoring\allowbreak Service} (\texttt{GET /api/v1/\allowbreak operations/\allowbreak hubs}) tự động tính toán tỷ lệ lấp đầy và gắn nhãn cảnh báo Vàng/Đỏ theo ngưỡng \texttt{BR10} khi đọc trạng thái mạng lưới.
-    \item \textbf{\texttt{FR-NI04} -- Tự động Tái lập lịch Hàng đợi Sạc:} Đã hiện thực qua hook \texttt{chargingService.\allowbreak setRebalanceHook(...)} trong \texttt{app/src/\allowbreak modules/\allowbreak parking-charging/\allowbreak index.js}, kích hoạt \texttt{SchedulerService.\allowbreak rebalanceHubQueue()} khi có yêu cầu sạc khẩn cấp ($<10\%$ pin) hoặc thay đổi trạng thái trụ.
+    \item \textbf{\texttt{FR-NI04} -- Tự động Tái lập lịch Hàng đợi Sạc:} Đã hiện thực qua hook \texttt{charging\allowbreak Service.\allowbreak set\allowbreak Rebalance\allowbreak Hook(...)} của module \texttt{parking-charging}, kích hoạt \texttt{SchedulerService.\allowbreak rebalanceHubQueue()} khi có yêu cầu sạc khẩn cấp ($<10\%$ pin) hoặc thay đổi trạng thái trụ.
 \end{enumerate}
