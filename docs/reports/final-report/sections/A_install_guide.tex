@@ -1,0 +1,28 @@
+% ===================================================
+% PHỤ LỤC A: HƯỚNG DẪN CÀI ĐẶT VÀ KHỞI CHẠY DEMO
+% Nguồn: README.md, docs/architecture/MINH_DEMO_GUIDE.md
+% ===================================================
+\section{Hướng dẫn Cài đặt và Khởi chạy Demo}
+\label{app:install}
+
+Quy trình cài đặt và chạy thử bản demo trên máy cục bộ gồm bốn bước:
+
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \textbf{Yêu cầu môi trường:} Cài đặt \textbf{Node.js} (phiên bản 22 hoặc 24) và \textbf{npm}; dùng Android Studio hoặc JDK để biên dịch ứng dụng \texttt{android/}.
+    \item \textbf{Cài đặt phụ thuộc và Khởi tạo Cơ sở dữ liệu:} Chạy tại thư mục gốc repository:
+    \begin{itemize}[leftmargin=*,nosep]
+        \item \texttt{npm ci --prefix app} (cài đặt Express và MapLibre GL).
+        \item \texttt{npm run db:init --prefix app} (tạo \texttt{app/db/.local/hub.sqlite} qua 12 migrations và \texttt{seed.sql}).
+        \item \texttt{npm run db:dashboard-demo --prefix app} (nạp dữ liệu kịch bản mẫu cho Operator Dashboard).
+        \item \texttt{.\textbackslash app\textbackslash provision-demo.ps1} (tạo \texttt{demo-accounts.json} chứa hash \texttt{scrypt} cho tài khoản \texttt{user} và \texttt{operator}).
+    \end{itemize}
+    \item \textbf{Khởi chạy Máy chủ và Ứng dụng Khách:} Thiết lập các biến môi trường bên dưới, chạy \texttt{npm start --prefix app}, sau đó mở các giao diện:
+    \begin{itemize}[leftmargin=*,nosep]
+        \item Biến môi trường: \texttt{DEMO\_ACCOUNTS\_FILE}, \texttt{DEMO\_DB\_PATH}, \texttt{DEMO\_INSECURE\_HTTP=1} và \texttt{DEMO\_SIMULATED\_DEVICES=1}.
+        \item Giao diện Web Vận hành: \texttt{http://127.0.0.1:3000/operator-web.html}
+        \item Giao diện Mobile Vận hành: \texttt{http://127.0.0.1:3000/operator-app.html}
+        \item Trình xem 26 màn hình mockup tĩnh: \texttt{http://127.0.0.1:3000/index.html}
+        \item Ứng dụng \texttt{User} chính: biên dịch \texttt{android/} (\texttt{./gradlew assembleDebug}, trỏ URL về \texttt{10.0.2.2:3000} trên máy ảo hoặc \texttt{127.0.0.1:3000} qua \texttt{adb reverse}).
+    \end{itemize}
+    \item \textbf{Chạy Bộ kiểm thử Tự động:} Thực thi \texttt{npm test --prefix app} cho 33 tệp kiểm thử backend và \texttt{./gradlew testDebugUnitTest} trong \texttt{android/} cho 9 unit test Android.
+\end{enumerate}

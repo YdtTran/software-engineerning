@@ -1,0 +1,287 @@
+% ===================================================
+% CHƯƠNG 3: KIẾN TRÚC HỆ THỐNG VÀ THIẾT KẾ CHI TIẾT (SUBMISSION #3)
+% Nguồn: docs/architecture/DECISION.md, docs/reports/DEVELOPMENT_IMPLEMENTATION_VIEW_REPORT.md,
+%        docs/diagrams/deployment/, 06_Component_Diagram/, 07_Package_Diagram/, 05_Class_Diagram/,
+%        .agent/class-diagram/CLASS_CATALOG.md, app/db/migrations/
+% Slide tham chiếu: 07_Ch7 Architectural Design_2025.pdf (4+1 View), 06_Ch6 System Modeling_2025.pdf
+% ===================================================
+\section{Kiến trúc Hệ thống và Thiết kế Chi tiết}
+
+Chương này trình bày kiến trúc tổng thể và thiết kế chi tiết của hệ thống \textit{Smart E-Mobility Hub} theo mô hình kiến trúc \textbf{4+1 View} của Philippe Kruchten. Nếu Chương~1 thiết lập góc nhìn trung tâm \textit{Kịch bản sử dụng} (Use-Case View) và Chương~2 đặc tả hành vi thực thi thuộc \textit{Góc nhìn Tiến trình} cùng bản mẫu giao diện, thì Chương~3 hoàn thiện các góc nhìn còn lại: \textbf{Góc nhìn Triển khai}, \textbf{Góc nhìn Phát triển}, \textbf{Góc nhìn Logic} (Sơ đồ Lớp và Đặc tả Phương thức) và thiết kế lược đồ cơ sở dữ liệu quan hệ SQLite.
+
+% ---------------------------------------------------
+\subsection{Quyết định Kiến trúc và Mẫu Kiến trúc}\label{sec:arch-decisions}
+
+Các quyết định nền tảng của hệ thống được chuẩn hóa theo bảy hạng mục (\texttt{DV-01} đến \texttt{DV-07}) nhằm bảo đảm ranh giới nghiệp vụ rõ ràng, kiểm soát chặt chẽ tranh chấp tài nguyên vật lý và giữ chi phí vận hành phù hợp cho quy mô MVP (\Cref{tab:arch-decisions}).
+
+\begin{longtable}{>{\centering\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash}p{8.6cm}}
+\caption{Tổng hợp các quyết định kiến trúc cốt lõi} \label{tab:arch-decisions} \\
+\toprule
+\textbf{Mã} & \textbf{Quyết định} & \textbf{Lựa chọn và Lý do kỹ thuật} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Mã} & \textbf{Quyết định} & \textbf{Lựa chọn và Lý do kỹ thuật} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{DV-01} & Phong cách kiến trúc tổng thể (\textit{Modular Monolith}) & Hệ thống backend được thiết kế thành một \textit{Modular Monolith} duy nhất thay vì vi dịch vụ phân tán (\textit{Microservices}). Việc dùng chung một tiến trình thực thi giúp các tác vụ cập nhật chéo giữa thuê xe, đỗ xe, sạc và điều chuyển có thể dùng chung giao dịch nguyên tử (ACID), tránh độ trễ mạng và sự phức tạp của đồng bộ phân tán ở giai đoạn MVP. \\
+\midrule
+\texttt{DV-02} & Phân tầng kiến trúc (\textit{Layered Architecture}) & Tổ chức mã nguồn theo năm tầng logic rõ rệt: \textit{Presentation}, \textit{API / Interface}, \textit{Application}, \textit{Domain} và \textit{Infrastructure}. Áp dụng \textit{Inward Dependency Rule}: mọi phụ thuộc hướng vào bên trong; tầng \textit{Domain} chứa quy tắc nghiệp vụ thuần túy, không phụ thuộc Express hay SQLite. \\
+\midrule
+\texttt{DV-03} & Nền tảng công nghệ Backend & Lựa chọn \textbf{Node.js + Express} làm runtime và web framework cho khối máy chủ ứng dụng; sử dụng \textbf{SQLite} làm hệ quản trị cơ sở dữ liệu nhúng cho lưu trữ trạng thái bền vững. \\
+\midrule
+\texttt{DV-04} & Công nghệ Giao diện (\textit{Presentation}) & Sử dụng HTML5, CSS3 và JavaScript thuần cho bộ bản mẫu và bảng điều khiển vận hành web (kèm bản đồ MapLibre GL JS); phát triển ứng dụng \textit{Native Android} bằng Kotlin và Jetpack Compose cho người dùng cuối. \\
+\midrule
+\texttt{DV-05} & Trừu tượng hóa lưu trữ (\textit{Repository Pattern}) & Theo thiết kế mục tiêu, tầng \textit{Application} làm việc qua \textit{Persistence Ports}. Trong mã nguồn MVP, mỗi module có kho lưu trữ riêng nhưng cùng sử dụng bộ điều hợp \texttt{SQLiteClient} từ phân hệ vận hành. \\
+\midrule
+\texttt{DV-06} & Ranh giới mô phỏng thiết bị IoT & Trong thiết kế mục tiêu dùng \textit{Telemetry Input Contract} và \textit{Notification Outbound Port}. Ở mã nguồn MVP, tương tác phần cứng đi qua \texttt{SimulatedDock} (\texttt{mobility-simulation}) và \texttt{SimulatedDeviceAdapter} (\texttt{parking-charging}); \textit{Notification Port} và \texttt{isolationVerifier} chưa có lớp cài đặt. \\
+\midrule
+\texttt{DV-07} & Cơ chế đồng thời và toàn vẹn dữ liệu & Áp dụng khóa giao dịch bi quan mức ghi ngay (\texttt{BEGIN IMMEDIATE}), khóa chống lặp yêu cầu (\textit{Idempotency-Key}) và kiểm tra lại điều kiện biên ngay tại thời điểm ghi dữ liệu nhằm ngăn tình trạng giữ trùng xe hoặc trùng chỗ đỗ. \\
+\end{longtable}
+
+Cụ thể hóa quyết định \texttt{DV-02}, năm tầng của thiết kế mục tiêu có trách nhiệm và quy tắc phụ thuộc như sau (mọi phụ thuộc hướng vào trong):
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \textbf{Presentation:} Ứng dụng người dùng, ứng dụng di động và bảng điều khiển web vận hành; chỉ gọi tầng API qua HTTP/REST, không chứa logic nghiệp vụ hay truy cập CSDL.
+    \item \textbf{API / Interface:} Express Router tiếp nhận yêu cầu, xác thực phiên, kiểm tra đầu vào và \textit{Idempotency-Key}; gọi tầng Application, không viết SQL trực tiếp.
+    \item \textbf{Application:} Điều phối ca sử dụng \texttt{UC01--UC14} và vòng đời giao dịch; sở hữu các \textit{Repository Ports}, \textit{Notification Port} và \textit{Telemetry Contract}.
+    \item \textbf{Domain:} Thực thể miền, máy trạng thái, phép kiểm tra hợp lệ (\texttt{isRentable}, \texttt{canServe}, \texttt{calculateExpiry}) và động cơ mô phỏng; độc lập hoàn toàn với hạ tầng.
+    \item \textbf{Infrastructure:} \textit{SQLite Repository Adapter}, \texttt{SQLiteClient}, bộ giả lập khóa xe/trụ sạc và bộ gửi thông báo; hiện thực các \textit{Ports} của tầng Application (\textit{Dependency Inversion}).
+\end{enumerate}
+
+% ---------------------------------------------------
+\subsection{Góc nhìn Triển khai}\label{sec:deployment}
+
+Góc nhìn triển khai (\Cref{fig:dp-01}) mô tả cấu trúc phần cứng vật lý, môi trường thực thi và kênh giao tiếp giữa các nút trong hệ thống. Cơ sở dữ liệu SQLite không nằm trên máy chủ CSDL riêng mà vận hành dưới dạng tệp cục bộ gắn trực tiếp bên trong nút máy chủ ứng dụng (\texttt{Application Host}).
+
+\begin{figure}[!htbp]
+    \centering
+        \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{graphics/diagrams/DP01-deployment.png}
+    \caption{Sơ đồ Triển khai vật lý hệ thống}
+    \label{fig:dp-01}
+\end{figure}
+
+\Cref{tab:dp01-nodes} liệt kê các nút thiết bị, môi trường thực thi, hiện vật triển khai và giao thức kết nối của hệ thống.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{4.6cm}}
+\caption{Phân rã các nút triển khai và kênh kết nối} \label{tab:dp01-nodes} \\
+\toprule
+\textbf{Nút thiết bị (Node)} & \textbf{Môi trường thực thi} & \textbf{Hiện vật (\textit{Artifact})} & \textbf{Kết nối và Chú giải} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Nút thiết bị (Node)} & \textbf{Môi trường thực thi} & \textbf{Hiện vật (\textit{Artifact})} & \textbf{Kết nối và Chú giải} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{User Device} & \texttt{Android Runtime} & \texttt{Android User App} & Giao tiếp qua \textbf{HTTP} (trên cùng host cấu hình trong bản demo cục bộ; hướng tới HTTPS khi triển khai thực tế) tới Express API trên \texttt{Application Host}. \\
+\midrule
+\texttt{Operator Mobile Device} & \texttt{Web Browser} & \texttt{Operator Mobile UI} & Kết nối \textbf{HTTP/HTTPS} tới Express API phục vụ tác nghiệp hiện trường (\texttt{UC08--UC12}). \\
+\midrule
+\texttt{Operator Workstation} & \texttt{Web Browser} & \texttt{Operator Web UI} & Kết nối \textbf{HTTP/HTTPS} tới Express API cho giám sát toàn cảnh và phân tích mô phỏng (\texttt{UC08--UC14}). \\
+\midrule
+\texttt{Application Host} & \texttt{Node.js Runtime} & \texttt{Express demo application}, \texttt{Operator web assets}, \texttt{SQLite database file} & Tiếp nhận lưu lượng từ 3 nhóm thiết bị; phục vụ Express API, tài nguyên tĩnh và truy xuất tệp SQLite cục bộ. \\
+\bottomrule
+\end{longtable}
+
+\noindent\textbf{Hạn chế kiến trúc triển khai:}
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \textit{Điểm lỗi đơn (\textit{Single Point of Failure}):} Toàn bộ máy chủ Express và tệp cơ sở dữ liệu nằm trên một \texttt{Application Host} duy nhất; khi máy chủ này dừng, mọi kênh người dùng và vận hành đều gián đoạn.
+    \item \textit{Giới hạn tranh chấp ghi SQLite:} Do truy cập qua I/O tệp cục bộ với cơ chế khóa ghi toàn tệp, khi mở rộng lên nhiều tiến trình Node.js hoặc lưu lượng ghi đồng thời rất cao cần nâng cấp lên PostgreSQL kết hợp bộ nhớ đệm phân tán.
+    \item \textit{Ranh giới thiết bị IoT:} Các luồng dữ liệu cảm biến trạm khóa/trụ sạc trong MVP chạy dưới dạng bộ giả lập đồng bộ bên trong \texttt{Node.js Runtime}, chưa kết nối phần cứng IoT ngoài mạng.
+\end{enumerate}
+
+% ---------------------------------------------------
+\subsection{Góc nhìn Phát triển và Hiện thực}\label{sec:development}
+
+Góc nhìn phát triển gồm hai sơ đồ đồng bộ trực tiếp với mã nguồn bản demo: (1) sơ đồ thành phần UML~2 (\Cref{fig:dv-01}) thể hiện hai cổng biên \texttt{/ (static)} và \texttt{/api/v1} ủy quyền vào \textit{Express API \& Auth Shell}, ba phân hệ lõi giao tiếp qua các giao diện chuẩn (\texttt{InventoryInterface}, \texttt{ITripReader}, \texttt{IChargingGuard}), tầng hạ tầng (\texttt{ISQLiteClient}, \texttt{IDeviceAdapter}) nối tới cơ sở dữ liệu SQLite (chế độ WAL, lược đồ v12) và dịch vụ bản đồ ngoài (\textit{OpenFreeMap}, \textit{OSRM}, \textit{Photon}) qua giao diện \texttt{IMapGeoServices}; và (2) sơ đồ gói tổng quan (\Cref{fig:dv-02}) phản ánh tổ chức thư mục mã nguồn thực tế gồm ứng dụng Android, khối máy chủ lắp ghép ba phân hệ nghiệp vụ (mỗi phân hệ tách bốn lớp \texttt{api/}, \texttt{application/}, \texttt{domain/}, \texttt{infrastructure/}), giao diện vận hành và tầng khởi tạo SQLite.
+
+\begin{figure}[!htbp]
+    \centering
+        \widegraphics[width=1.10\textwidth,height=0.78\textheight,keepaspectratio]{graphics/diagrams/component-diagram-final-demo.png}
+    \caption{Sơ đồ Thành phần UML 2 mô tả các module, cổng giao tiếp và bộ điều hợp của bản demo}
+    \label{fig:dv-01}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+        \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{graphics/diagrams/DV02-Package_Overview_16x9.png}
+    \caption{Sơ đồ Gói mô tả tổ chức thư mục mã nguồn và các phụ thuộc chính của bản demo}
+    \label{fig:dv-02}
+\end{figure}
+
+Trong thiết kế mục tiêu, tầng \textit{Application} định nghĩa ba hợp đồng trừu tượng (\texttt{Persistence Ports}, \texttt{Telemetry Input Contract} và \texttt{Notification Outbound Port}). Ở mã nguồn MVP hiện tại, \texttt{Notification Outbound Port} và \texttt{isolationVerifier} chưa có lớp hiện thực, còn phân hệ \texttt{parking-charging} dùng chung \texttt{SQLiteClient} và kho lưu trữ từ \texttt{operations}.
+
+\subsubsection*{Truy vết từ Thiết kế 5 Module Logic sang Hiện thực 3 Module MVP}
+
+Ở giai đoạn thiết kế khái niệm, tầng \textit{Application} được phân rã thành \textbf{5 module logic} gắn với \textbf{7 dịch vụ} (\textit{VehicleService}, \textit{ReservationHub}, \textit{ChargingScheduler}, \textit{RedistributionService}, \textit{IncidentService}, \texttt{TelemetryService}, \textit{SimulationEngine}). Khi chuyển sang hiện thực MVP, nhóm hợp nhất thành \textbf{3 module mã nguồn} khớp với phạm vi giao dịch SQLite ACID và phân công phát triển song song (\Cref{tab:module-traceability}).
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{3.6cm}}
+\caption{Ma trận truy vết từ 5 module logic sang 3 module mã nguồn MVP} \label{tab:module-traceability} \\
+\toprule
+\textbf{Module thiết kế} & \textbf{Khái niệm dịch vụ thiết kế} & \textbf{Module mã nguồn MVP} & \textbf{Phạm vi UC / Giao diện} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Module thiết kế} & \textbf{Khái niệm dịch vụ thiết kế} & \textbf{Module mã nguồn MVP} & \textbf{Phạm vi UC / Giao diện} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{1. Accounts \& Resources} (phần đọc khám phá) & \texttt{VehicleService} (truy vấn điểm đỗ, xe khả dụng) & \texttt{mobility-simulation} (\texttt{DiscoveryService}, \texttt{RentalService}) & \texttt{UC01--UC02} \\
+\midrule
+\textbf{2. Reservations \& Trips} (thuê xe dùng chung) & \texttt{ReservationHub}, \texttt{VehicleService} (giữ, nhận/trả xe) & \texttt{mobility-simulation} (\texttt{RentalService}, \texttt{SimulatedDock}) & \texttt{UC03--UC05}, \texttt{FR-NI01}; đọc qua \texttt{Inventory\allowbreak Interface} \\
+\midrule
+\textbf{5. Simulation} & \texttt{SimulationEngine} & \texttt{mobility-simulation} (\texttt{SimulationService}) & \texttt{UC13--UC14}; chụp snapshot từ \texttt{operations} \\
+\midrule
+\textbf{2. Reservations \& Trips} (đỗ xe cá nhân) & \texttt{ReservationHub} (cam kết đỗ xe cá nhân) & \texttt{parking-charging} (\texttt{ParkingService}) & \texttt{UC06} (\texttt{UC06-S1/\allowbreak S2/\allowbreak S3}), \texttt{FR-NI01} \\
+\midrule
+\textbf{3. Charging} & \texttt{Charging\allowbreak Scheduler} & \texttt{parking-charging} (\texttt{ChargingService}, \texttt{SchedulerService}) & \texttt{UC07}, \texttt{UC07A}, \texttt{UC12}, \texttt{FR-NI04}; cấp \texttt{Charging\allowbreak Guard} \\
+\midrule
+\textbf{1. Accounts \& Resources} (quản trị) và \textbf{4. Operations} & \texttt{VehicleService} (admin), \texttt{Redistribution\allowbreak Service}, \texttt{IncidentService}, \texttt{TelemetryService} & \texttt{operations} (\texttt{InventoryService}, \texttt{MonitoringService}, \texttt{TransferService}, \texttt{IncidentService}) & \texttt{UC08--UC11A}, \texttt{FR-NI02/03}; cấp \texttt{Inventory\allowbreak Interface} \\
+\bottomrule
+\end{longtable}
+
+Trong mô hình cài đặt, các module không truy cập chéo trực tiếp vào bảng nội bộ của nhau mà giao tiếp qua tiêm phụ thuộc hẹp: \texttt{operations} cung cấp \texttt{InventoryInterface} cho \texttt{mobility-simulation}; ngược lại \texttt{mobility-simulation} cung cấp \texttt{verifiedTripReader} để xác thực sự cố chuyến đi (\texttt{UC11A}), còn \texttt{parking-charging} cung cấp \texttt{ChargingGuard} ngăn vô hiệu hóa nhầm điểm đỗ/trụ sạc đang có phiên sạc hoạt động.
+
+% ---------------------------------------------------
+\FloatBarrier
+\subsection{Mô hình Cấu trúc: Sơ đồ Lớp}\label{sec:class}
+
+Sơ đồ Lớp miền chuẩn hóa \textbf{19 lớp thực thể và dịch vụ miền}, \textbf{16 kiểu liệt kê} cùng \textbf{5 kiểu giá trị hỗ trợ}, \textbf{18 phương thức} và \textbf{31 liên kết kèm bội số quan hệ}; hai lớp trừu tượng \texttt{ElectricVehicle} và \texttt{Reservation} là gốc của hai cây kế thừa. Để từng ngăn thuộc tính, phương thức và bội số đọc rõ trên trang A4, báo cáo tách sơ đồ thành \textbf{8 sơ đồ con} theo nhóm nghiệp vụ (\Cref{fig:cd-01}--\Cref{fig:cd-08}).
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.78\textwidth,height=0.38\textheight,keepaspectratio]{graphics/diagrams/cd_01_vehicle_types.png}
+    \caption{Sơ đồ Lớp (1/8): Phân cấp loại phương tiện}
+    \label{fig:cd-01}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{graphics/diagrams/cd_02_location_ownership.png}
+    \caption{Sơ đồ Lớp (2/8): Vị trí Hub, Ô đỗ và Quyền sở hữu}
+    \label{fig:cd-02}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{graphics/diagrams/cd_03_reservations.png}
+    \caption{Sơ đồ Lớp (3/8): Đặt giữ phương tiện và Chỗ đỗ}
+    \label{fig:cd-03}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[width=1.10\textwidth,height=0.38\textheight,keepaspectratio]{graphics/diagrams/cd_04_trips_returns.png}
+    \caption{Sơ đồ Lớp (4/8): Chuyến đi và Trả xe}
+    \label{fig:cd-04}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{graphics/diagrams/cd_05_charging.png}
+    \caption{Sơ đồ Lớp (5/8): Yêu cầu, Cổng sạc và Phiên sạc}
+    \label{fig:cd-05}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[width=1.10\textwidth,height=0.38\textheight,keepaspectratio]{graphics/diagrams/cd_06_redistribution.png}
+    \caption{Sơ đồ Lớp (6/8): Lệnh điều chuyển xe liên Hub}
+    \label{fig:cd-06}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[width=1.10\textwidth,height=0.38\textheight,keepaspectratio]{graphics/diagrams/cd_07_incident_isolation.png}
+    \caption{Sơ đồ Lớp (7/8): Sự cố vận hành và Cách ly tài nguyên}
+    \label{fig:cd-07}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[trim=0 0 1794 0,clip,width=1.10\textwidth]{graphics/diagrams/cd_08_what_if_simulation.png}\par\medskip
+    \widegraphics[trim=2275 0 0 0,clip,width=0.867\textwidth]{graphics/diagrams/cd_08_what_if_simulation.png}
+    \caption{Sơ đồ Lớp (8/8): Kịch bản, Kết quả và Khuyến nghị What-if}
+    \label{fig:cd-08}
+\end{figure}
+
+
+\subsubsection*{Kiểu Liệt kê, Liên kết và Bất biến Hệ thống}
+
+Miền giá trị của 16 kiểu liệt kê (\textit{Enums}) và 5 kiểu giá trị hỗ trợ (\texttt{GeoLocation}, \texttt{TimeInterval}, \texttt{ParkingOutcome}, \texttt{NetworkSnapshot}, \texttt{ScenarioParameters}) được đồng bộ trực tiếp với các máy trạng thái ở Chương~2. Mô hình liên kết 19 lớp qua \textbf{31 mối quan hệ} (bội số thể hiện trên \Cref{fig:cd-01}--\Cref{fig:cd-08}): 30 liên kết thường bảo đảm độc lập vòng đời và 1 quan hệ hợp thành giữa \texttt{SimulationResult} (\texttt{1}) và \texttt{CoordinationRecommendation} (\texttt{0..*}). Mười bất biến cốt lõi mà mọi phương thức chuyển trạng thái phải giữ:
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \textbf{Hạ tầng Hub và Xe (1--2):} Xe \texttt{Private} có đúng 1 chủ sở hữu vai trò \texttt{User}, xe \texttt{Shared} không có chủ cá nhân; xe đang \texttt{InUse}/\texttt{InTransit} không gắn Hub hay ô đỗ; một ô đỗ chứa tối đa 1 xe vật lý.
+    \item \textbf{Đặt giữ và Chuyến đi (3--6):} Xe chỉ cho thuê khi \texttt{isRentable}; lịch sử đặt/chuyến lưu vĩnh viễn nhưng tại mỗi thời điểm chỉ có tối đa 1 phiếu giữ hiệu lực hoặc 1 chuyến đang chạy; \texttt{pickupClaimed=true} khóa thao tác hủy/hết hạn đến khi đối soát xong; mọi \texttt{Trip} truy vết về đúng 1 \texttt{VehicleReservation}.
+    \item \textbf{Sạc điện (7):} Tổng \texttt{allocatedPowerKW} của các trụ đang cấp phát không vượt \texttt{hub.powerLimitKW} (85\% công suất định mức) và mỗi trụ không vượt \texttt{ratedPowerKW}; tối đa 1 phiên chạy trên mỗi trụ, yêu cầu và xe. Dừng do \texttt{UserStop} chuyển yêu cầu về \texttt{Cancelled}; dừng do \texttt{PriorityYield}/\texttt{TechnicalFault} trả phần còn lại về \texttt{Queued}.
+    \item \textbf{Sự cố và Điều chuyển (8--9):} Mỗi sự cố tác động đúng một đối tượng (xe \textit{hoặc} trụ sạc), sự cố báo trong chuyến (\texttt{UC11A}) bắt buộc có \texttt{reportedTrip} và \texttt{reporter}; lệnh điều chuyển có hai Hub khác nhau, xe pin $\ge 80\%$, số ô đích được giữ bằng đúng số xe khi \texttt{Planned}/\texttt{InTransit} và về 0 khi kết thúc hoặc hủy.
+    \item \textbf{Mô phỏng What-if (10):} Mỗi lượt chạy gắn một \texttt{NetworkSnapshot} bất biến và không ghi đè kho thực; chỉ lượt \texttt{Completed} có đúng 1 kết quả; chấp nhận khuyến nghị phải kiểm tra lại năng lực kho thực tại thời điểm xác nhận.
+\end{enumerate}
+
+% ---------------------------------------------------
+\subsection{Đặc tả Lớp và Phương thức}\label{sec:methods}
+
+Mọi phương thức đọc (\textit{Query predicates}) đều thuần túy, không tự khóa tài nguyên; mọi phương thức chuyển trạng thái (\textit{Mutating operations}) được tầng dịch vụ bọc trong giao dịch nguyên tử, kiểm tra bất biến chéo và chỉ thông báo sau khi \texttt{COMMIT} thành công. \Cref{tab:method-contracts} mô tả toàn bộ \textbf{18 phương thức} khai báo trên Sơ đồ Lớp: mục đích, tiền/hậu điều kiện cốt lõi và ngoại lệ chính.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{10.0cm}}
+\caption{Tóm tắt hợp đồng 18 phương thức trong Sơ đồ Lớp} \label{tab:method-contracts} \\
+\toprule
+\textbf{Lớp \& Chữ ký} & \textbf{Mục đích, Tiền/Hậu điều kiện cốt lõi \& Ngoại lệ chính} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Lớp \& Chữ ký} & \textbf{Mục đích, Tiền/Hậu điều kiện cốt lõi \& Ngoại lệ chính} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{1.} \texttt{UserAccount} \newline \texttt{+hasRole(role): Boolean} & Kiểm tra tư cách \texttt{User}/\texttt{Operator} trong tập \texttt{roles}; không đổi trạng thái (\texttt{InvalidRole}). \\
+\textbf{2.} \texttt{ElectricVehicle} \newline \texttt{+updateBattery(\allowbreak percent): void} & Cập nhật pin $\in [0,100]$ hợp lệ từ telemetry; phát cảnh báo ngưỡng $<20\%$ / $<10\%$ (\texttt{InvalidBattery}). \\
+\textbf{3.} \texttt{ElectricVehicle} \newline \texttt{+isRentable(): Boolean} & Đọc thuần túy: \texttt{true} chỉ khi xe \texttt{Shared}, \texttt{Available}, pin $\ge 20\%$, không dính hold/trip/transfer/sự cố (\texttt{InconsistentState}). \\
+\textbf{4.} \texttt{MobilityHub} \newline \texttt{+availableParking\allowbreak Count(): Integer} & Đếm số \texttt{ParkingSlot} đang \texttt{Available}, trống vật lý và không bị giữ/treo (\texttt{InconsistentState}). \\
+\textbf{5.} \texttt{ParkingSlot} \newline \texttt{+canAccept(vehicle): Boolean} & Kiểm tra ô đỗ tức thời trống, an toàn và không trùng lịch; đặt trước dùng kiểm tra khoảng \texttt{BR08} (\texttt{InvalidVehicle}). \\
+\textbf{6.} \texttt{ChargingPoint} \newline \texttt{+canServe(vehicle): Boolean} & Trụ \texttt{Idle}, khớp chuẩn \texttt{connector}, cùng Hub, không sự cố (ngân sách 85\% Hub kiểm tra ở scheduler) (\texttt{InvalidVehicle}). \\
+\textbf{7.} \texttt{Reservation} \newline \texttt{+cancel(): void} & Hủy lũy đẳng phiếu \texttt{Pending}/\texttt{Reserved} (khi \texttt{pickupClaimed=false}), giải phóng đúng hold sở hữu (\texttt{InvalidTransition}, \texttt{AllocationConflict}). \\
+\textbf{8.} \texttt{Reservation} \newline \texttt{+expire(now): Boolean} & Quét nền mỗi 30s theo \texttt{FR-NI01}; chỉ chuyển \texttt{Expired} khi \texttt{now >= expiresAt} và chưa claim (\texttt{InvalidTime}, \texttt{AllocationConflict}). \\
+\textbf{9.} \texttt{Reservation} \newline \texttt{+calculateExpiry(): DateTime} & Hàm trừu tượng thuần túy tính hạn chót \texttt{expiresAt} lúc khởi tạo phiếu (\texttt{InvalidTime}, \texttt{TimeOverflow}). \\
+\textbf{10.} \texttt{VehicleReservation} \newline \texttt{+calculateExpiry(): DateTime} & Ghi đè: cộng chính xác 15 phút vào \texttt{reservedAt} (\texttt{UC03}, \texttt{BR04}). \\
+\textbf{11.} \texttt{ParkingReservation} \newline \texttt{+calculateExpiry(): DateTime} & Ghi đè: trả \texttt{holdExpiresAt} (đặt ngay) hoặc giờ đến + ân hạn \texttt{BR08a} (đặt trước). \\
+\textbf{12.} \texttt{Trip} \newline \texttt{+complete(at): void} & Đóng chuyến \texttt{Active} sau xác nhận dock (\texttt{at >= pickedUpAt}), chiếm ô đích và phân loại xe theo pin/sự cố (\texttt{ReturnNotConfirmed}). \\
+\textbf{13.} \texttt{ChargingRequest} \newline \texttt{+isUrgent(): Boolean} & Vị từ \texttt{FR-NI04}: trả \texttt{true} khi \texttt{batteryAtRequest < 10\%} (\texttt{InvalidBattery}). \\
+\textbf{14.} \texttt{ChargingSession} \newline \texttt{+stop(at, reason): void} & Ngắt phiên \texttt{Active} sau ACK điện, trả công suất Hub; cập nhật yêu cầu theo \texttt{ChargingStopReason} (\texttt{StopNotConfirmed}). \\
+\textbf{15.} \texttt{TransferOrder} \newline \texttt{+complete(at): void} & Đóng lệnh \texttt{InTransit} nguyên lô khi đủ xe tới đích, chuyển vị trí xe vào \texttt{heldDestinationSlots} (\texttt{ArrivalNotConfirmed}, \texttt{CapacityConflict}). \\
+\textbf{16.} \texttt{OperationalIncident} \newline \texttt{+resolve(at): void} & Chốt \texttt{Resolved} sau bảo trì và xác nhận cách ly/an toàn; giữ khóa nếu còn sự cố khác (\texttt{RecoveryNotVerified}). \\
+\textbf{17.} \texttt{SimulationScenario} \newline \texttt{+validate(): Boolean} & Kiểm định cấu trúc và cận tham số của 5 kịch bản \texttt{UC13} trên \texttt{NetworkSnapshot} (\texttt{MissingSnapshotContext}). \\
+\textbf{18.} \texttt{SimulationRun} \newline \texttt{+complete(result): void} & Gắn nguyên tử \texttt{SimulationResult} hợp lệ (tỷ lệ $\in [0,1]$, chờ $\ge 0$) và chuyển \texttt{Completed} (\texttt{InvalidResult}). \\
+\end{longtable}
+}
+
+Bốn lớp con dùng lại hợp đồng của lớp cha trừu tượng: hai lớp \texttt{ElectricBicycle} và \texttt{Electric\allowbreak Motorcycle} thừa hưởng \texttt{updateBattery} và \texttt{isRentable} mà không ghi đè; \texttt{VehicleReservation} và \texttt{ParkingReservation} thừa hưởng \texttt{cancel}, \texttt{expire} và chỉ ghi đè \texttt{calculateExpiry} (phương thức 10 và 11 ở trên).
+
+% ---------------------------------------------------
+\subsection{Thiết kế Cơ sở dữ liệu SQLite}\label{sec:database}
+
+Lược đồ SQLite được quản trị qua \textbf{12 lượt migration tuần tự} (\texttt{v1} đến \texttt{v12}), bật bắt buộc \texttt{PRAGMA foreign\_keys = ON} và \texttt{busy\_timeout = 5000}. Các bảng lõi ánh xạ trực tiếp các lớp ở mục Sơ đồ Lớp: \texttt{mobility\_hubs}, \texttt{electric\_vehicles}, \texttt{parking\_slots}, \texttt{charging\_points}, \texttt{vehicle\_reservations}, \texttt{mobility\_trips}, \texttt{parking\_reservations}, \texttt{charging\_requests} và \texttt{charging\_sessions}; bên cạnh đó là các bảng sự cố, điều chuyển, khóa chống lặp \textit{Idempotency-Key} và kết quả mô phỏng What-if. Những bất biến quan trọng nhất được ép ngay ở mức SQL thay vì chỉ ở tầng ứng dụng:
+\begin{itemize}[leftmargin=*,nosep]
+    \item \textbf{Miền giá trị (\texttt{CHECK}):} \texttt{battery\_percent} $\in [0, 100]$, \texttt{power\_limit\_kw} $> 0$, \texttt{rated\_power\_kw} $> 0$, \texttt{target\_battery\_percent} $>$ \texttt{battery\_at\_request}; trạng thái phiếu, \texttt{pool} (\texttt{immediate} hoặc \texttt{advance}) và lý do dừng sạc chỉ nhận giá trị trong tập chuẩn.
+    \item \textbf{Tính duy nhất (\texttt{UNIQUE}):} \texttt{(hub\_id, code)} cho ô đỗ và trụ sạc, \texttt{ticket\_code} cho phiếu giữ xe và phiếu đỗ, \texttt{reservation\_id} của chuyến đi (mỗi chuyến truy vết về đúng một phiếu).
+    \item \textbf{Chỉ mục bảo vệ nghiệp vụ:} chỉ mục duy nhất \texttt{mobility\_active\_vehicle} bảo đảm mỗi xe có tối đa một chuyến \texttt{Active}; chỉ mục \texttt{(status, expires\_at)} phục vụ tác vụ quét hết hạn \texttt{FR-NI01}; bảng \texttt{device\_commands} chống gửi lặp lệnh thiết bị.
+\end{itemize}
+
+\subsubsection*{Cơ chế Toàn vẹn Giao dịch, Tranh chấp Chỗ đỗ và Dữ liệu Mẫu}
+
+Để hiện thực hóa quyết định \texttt{DV-07}, lớp \texttt{SQLiteClient} áp dụng các cơ chế bảo vệ đồng thời sau:
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \textbf{Tuần tự hóa hàng đợi và khóa ghi ngay (\texttt{BEGIN IMMEDIATE}):} Mọi truy vấn và giao dịch được xếp hàng tuần tự qua chuỗi Promise nhằm tránh đan xen lệnh trên kết nối \texttt{node:sqlite}. Phương thức \texttt{transaction(fn)} luôn mở bằng \texttt{BEGIN IMMEDIATE;} để chiếm quyền ghi ngay lập tức; khi có giao dịch lồng nhau, hệ thống tự tạo \texttt{SAVEPOINT nested\_N} để hoàn tác cục bộ nếu cần. Chế độ \texttt{PRAGMA journal\_mode = WAL;} được sử dụng khi kiểm chứng tranh chấp ghi đa luồng.
+    \item \textbf{Xử lý tranh chấp chỗ đỗ và xác nhận thiết bị theo ba giai đoạn:} Khi trả xe dùng chung, đặt chỗ xe cá nhân và điều chuyển xe cùng cạnh tranh một chỗ tại Hub đích, hệ thống tách giao dịch CSDL khỏi tác vụ gọi thiết bị để vừa giữ nhất quán vừa tránh tắc nghẽn:
+    \begin{itemize}[leftmargin=*,nosep]
+        \item \textit{Giao dịch 1 -- Giữ chỗ:} SQLite kiểm tra và giữ chỗ mục tiêu trong cùng giao dịch ghi, buộc mọi yêu cầu đến sau phải đọc trạng thái mới.
+        \item \textit{Ngoài giao dịch -- Gọi thiết bị:} Backend gọi trạm khóa qua bộ điều hợp giả lập; lệnh trả xe đã được lưu bền vững và chỗ đỗ vẫn giữ trong lúc chờ phản hồi.
+        \item \textit{Giao dịch 2 -- Hoàn tất:} Khi nhận xác nhận hợp lệ, backend cập nhật trạng thái xe, chỗ đỗ và đóng chuyến. Nếu phản hồi từ thiết bị chưa rõ, chuyến đi vẫn giữ ở trạng thái mở để đối soát chứ không tự giải phóng chỗ đã cam kết.
+    \end{itemize}
+    \item \textbf{Dữ liệu khởi tạo và trình diễn:} Tập dữ liệu nền nạp sẵn bốn Hub trọng điểm của ĐHQG-HCM (Ga Metro ĐHQG, ĐH Bách khoa -- Cơ sở 2, Ký túc xá khu A và Thư viện Trung tâm), danh mục xe đạp/xe máy điện, các ô đỗ và trụ sạc. Kịch bản trình diễn bổ sung sẵn sự cố nghiêm trọng tại trụ \texttt{metro-C03}, trạng thái đầy bãi tại Ký túc xá khu A và các yêu cầu sạc đang chờ để minh họa đầy đủ quy trình vận hành.
+\end{enumerate}

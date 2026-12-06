@@ -1,0 +1,280 @@
+% ===================================================
+% CHƯƠNG 2: MÔ HÌNH ĐỘNG VÀ THIẾT KẾ GIAO DIỆN UI/UX (SUBMISSION #2)
+% Nguồn: app/prototype/, docs/diagrams/02_Sequence_Diagram/, 03_Activity_Diagram/, 04_Statechart_Diagram/
+% Slide tham chiếu: 06_Ch6 System Modeling_2025.pdf (Interaction & Behavioral Models)
+% ===================================================
+\section{Mô hình Động và Thiết kế Giao diện}
+
+\subsection{Thiết kế Giao diện Người dùng}\label{sec:ui}
+
+\subsubsection*{Quá trình Tiến hóa Thiết kế và Ba Giao diện Độc lập}
+Quá trình thiết kế giao diện và hành vi hệ thống được hoàn thiện qua hai phiên bản: ở phiên bản đầu tiên, nhóm xây dựng đặc tả ban đầu, sơ đồ Use Case và bộ bản mẫu giao diện để thống nhất phạm vi thao tác; qua các buổi họp rà soát luồng nghiệp vụ và tình huống ngoại lệ, nhóm tiếp tục làm rõ quy tắc giữ--nhận--trả xe ở phiên bản thứ hai, bảo đảm mô hình UML khớp với các luồng thực thi trên ứng dụng Android và bảng điều khiển web.
+
+Bản mẫu giao diện sử dụng bảng màu nhất quán (xanh navy \texttt{\#152584}, xanh cyan \texttt{\#00B8D6} và nền \texttt{\#F2F5F9}) và tách biệt thành ba giao diện theo vai trò tác nghiệp:
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \textbf{Ứng dụng Di động Người dùng:} Phục vụ người dùng cuối thực hiện các tác vụ tìm trạm, đặt/nhận/trả xe dùng chung và đặt chỗ đỗ/sạc xe cá nhân (\texttt{UC01--UC07A, UC11A}); không mở giao diện đặt xe trên web máy tính cho \texttt{User}. Khi triển khai thực tế, luồng này được phát triển thành ứng dụng Android gốc.
+    \item \textbf{Ứng dụng Di động Vận hành (Operator Mobile App):} Giao diện thẻ di động tối ưu thao tác một tay cho nhân viên hiện trường thông qua thanh điều hướng dưới và menu tác nghiệp.
+    \item \textbf{Bảng điều khiển Web Vận hành (Operator Web Dashboard):} Giao diện máy tính với thanh điều hướng bên, thẻ KPI, bản đồ mạng Hub và bảng phân tích mô phỏng \textit{What-if}.
+\end{enumerate}
+
+\Cref{fig:ui-user-board} và \Cref{fig:ui-operator-board} minh họa phong cách thị giác tổng thể của hai phân hệ, còn \textbf{đầy đủ 26/26 màn hình bản mẫu} được nhúng trực tiếp trong báo cáo từ \Cref{fig:ui-user-rental} đến \Cref{fig:ui-op-web-2} để người đọc theo dõi trọn vẹn. Khi triển khai thành sản phẩm chạy thật ở Chương~4 (\Cref{fig:demo-user-1}--\Cref{fig:demo-op-3}), giao diện giữ nguyên hệ màu và cấu trúc tác nghiệp nhưng được nâng cấp sát với vận hành thực tế: bảng điều khiển web thay sơ đồ khối tĩnh bằng bản đồ MapLibre/OpenFreeMap trực tiếp và mở rộng thanh điều hướng từ 6 lên 8 mục (tách thêm \textit{Kết quả} và \textit{Tài khoản}), còn ứng dụng Android gom luồng theo thẻ trạng thái kèm quét mã QR trực tiếp.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{../../../app/prototype/design-board.png}
+    \caption{Bảng mẫu thiết kế giao diện Mobile Người dùng}
+    \label{fig:ui-user-board}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{../../../app/prototype/operator-app-board.png}
+    \caption{Bảng mẫu thiết kế giao diện Mobile và Web Vận hành}
+    \label{fig:ui-operator-board}
+\end{figure}
+
+\subsubsection*{26 Màn hình Bản mẫu theo Use Case}
+Mỗi màn hình dưới đây được chú thích kèm mã Use Case tương ứng: các màn hình \texttt{UC01--UC07} của người dùng nằm ở \Cref{fig:ui-user-rental} và \Cref{fig:ui-user-parking}; các màn hình \texttt{UC08--UC14} của nhân viên vận hành nằm ở \Cref{fig:ui-op-mobile} (di động) và \Cref{fig:ui-op-web-1}--\Cref{fig:ui-op-web-2} (web). Kiểm thử tự động bằng Playwright trên hai độ phân giải chuẩn Mobile (\texttt{390px}) và Desktop (\texttt{1280px}) xác nhận cả 26 màn hình hiển thị không lỗi JavaScript và không tràn bố cục ngang.
+
+
+\begin{figure}[!htbp]
+    \centering
+    {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}
+    \begin{minipage}[t]{0.158\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.24\textheight,keepaspectratio]{../../../app/prototype/screens/home.png}}\par\scriptsize Trang chủ (\texttt{home})\end{minipage}\hfill
+    \begin{minipage}[t]{0.158\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.24\textheight,keepaspectratio]{../../../app/prototype/screens/map.png}}\par\scriptsize \texttt{UC01}: Tìm Hub (\texttt{map})\end{minipage}\hfill
+    \begin{minipage}[t]{0.158\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.24\textheight,keepaspectratio]{../../../app/prototype/screens/vehicles.png}}\par\scriptsize \texttt{UC02}: Xe khả dụng (\texttt{vehicles})\end{minipage}\hfill
+    \begin{minipage}[t]{0.158\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.24\textheight,keepaspectratio]{../../../app/prototype/screens/reserve.png}}\par\scriptsize \texttt{UC03}: Đặt giữ (\texttt{reserve})\end{minipage}\hfill
+    \begin{minipage}[t]{0.158\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.24\textheight,keepaspectratio]{../../../app/prototype/screens/ticket.png}}\par\scriptsize \texttt{UC03}: Phiếu giữ (\texttt{ticket})\end{minipage}\hfill
+    \begin{minipage}[t]{0.158\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.24\textheight,keepaspectratio]{../../../app/prototype/screens/pickup.png}}\par\scriptsize \texttt{UC04}: Nhận xe (\texttt{pickup})\end{minipage}
+    }
+    \caption{Giao diện Ứng dụng Người dùng (1/2): Khám phá Hub, đặt giữ và nhận xe}
+    \label{fig:ui-user-rental}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}
+    \begin{minipage}[t]{0.158\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.24\textheight,keepaspectratio]{../../../app/prototype/screens/trip.png}}\par\scriptsize \texttt{UC05/11A}: Trả xe (\texttt{trip})\end{minipage}\hfill
+    \begin{minipage}[t]{0.158\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.24\textheight,keepaspectratio]{../../../app/prototype/screens/parking.png}}\par\scriptsize \texttt{UC06}: Đỗ xe cá nhân\end{minipage}\hfill
+    \begin{minipage}[t]{0.158\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.24\textheight,keepaspectratio]{../../../app/prototype/screens/charging.png}}\par\scriptsize \texttt{UC07}: Yêu cầu sạc\end{minipage}\hfill
+    \begin{minipage}[t]{0.158\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.24\textheight,keepaspectratio]{../../../app/prototype/screens/notifications.png}}\par\scriptsize Thông báo (\texttt{notifications})\end{minipage}\hfill
+    \begin{minipage}[t]{0.158\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.24\textheight,keepaspectratio]{../../../app/prototype/screens/account.png}}\par\scriptsize Tài khoản (\texttt{account})\end{minipage}
+    }
+    \caption{Giao diện Ứng dụng Người dùng (2/2): Hành trình, trả xe và dịch vụ phương tiện cá nhân}
+    \label{fig:ui-user-parking}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}
+    \begin{minipage}[t]{0.23\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.235\textheight,keepaspectratio]{../../../app/prototype/screens/op-mobile-op-menu.png}}\par\scriptsize Menu Operator\end{minipage}\hfill
+    \begin{minipage}[t]{0.23\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.235\textheight,keepaspectratio]{../../../app/prototype/screens/op-mobile-overview.png}}\par\scriptsize \texttt{UC08}: Tổng quan\end{minipage}\hfill
+    \begin{minipage}[t]{0.23\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.235\textheight,keepaspectratio]{../../../app/prototype/screens/op-mobile-resources.png}}\par\scriptsize \texttt{UC09}: Tài nguyên\end{minipage}\hfill
+    \begin{minipage}[t]{0.23\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.235\textheight,keepaspectratio]{../../../app/prototype/screens/op-mobile-redistribute.png}}\par\scriptsize \texttt{UC10}: Điều chuyển\end{minipage}\par\medskip
+    \begin{minipage}[t]{0.23\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.235\textheight,keepaspectratio]{../../../app/prototype/screens/op-mobile-incidents.png}}\par\scriptsize \texttt{UC11}: Sự cố\end{minipage}\hfill
+    \begin{minipage}[t]{0.23\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.235\textheight,keepaspectratio]{../../../app/prototype/screens/op-mobile-schedule.png}}\par\scriptsize \texttt{UC12}: Lịch sạc\end{minipage}\hfill
+    \begin{minipage}[t]{0.23\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.235\textheight,keepaspectratio]{../../../app/prototype/screens/op-mobile-simulation.png}}\par\scriptsize \texttt{UC13}: Mô phỏng\end{minipage}\hfill
+    \begin{minipage}[t]{0.23\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.235\textheight,keepaspectratio]{../../../app/prototype/screens/op-mobile-results.png}}\par\scriptsize \texttt{UC14}: Kết quả\end{minipage}
+    }
+    \caption{Bộ 8 màn hình Ứng dụng Di động Nhân viên Vận hành}
+    \label{fig:ui-op-mobile}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}
+    \begin{minipage}[b]{0.40\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.185\textheight,keepaspectratio]{../../../app/prototype/screens/overview.png}}\par\scriptsize \texttt{UC08}: Tổng quan mạng Hub (\texttt{overview})\end{minipage}\hfill
+    \begin{minipage}[b]{0.40\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.185\textheight,keepaspectratio]{../../../app/prototype/screens/resources.png}}\par\scriptsize \texttt{UC09}: Quản trị tài nguyên (\texttt{resources})\end{minipage}\par\medskip
+    \begin{minipage}[b]{0.40\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.185\textheight,keepaspectratio]{../../../app/prototype/screens/redistribute.png}}\par\scriptsize \texttt{UC10}: Điều chuyển xe (\texttt{redistribute})\end{minipage}\hfill
+    \begin{minipage}[b]{0.40\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.185\textheight,keepaspectratio]{../../../app/prototype/screens/incidents.png}}\par\scriptsize \texttt{UC11}: Xử lý sự cố (\texttt{incidents})\end{minipage}
+    }
+    \caption{Bảng điều khiển Web Vận hành (1/2): Giám sát, tài nguyên, điều chuyển và sự cố}
+    \label{fig:ui-op-web-1}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}
+    \begin{minipage}[b]{0.40\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.185\textheight,keepaspectratio]{../../../app/prototype/screens/schedule.png}}\par\scriptsize \texttt{UC12}: Điều phối lịch sạc (\texttt{schedule})\end{minipage}\hfill
+    \begin{minipage}[b]{0.40\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.185\textheight,keepaspectratio]{../../../app/prototype/screens/simulation.png}}\par\scriptsize \texttt{UC13}: Cấu hình What-if (\texttt{simulation})\end{minipage}\par\medskip
+    \begin{minipage}[b]{0.46\textwidth}\centering\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,height=0.185\textheight,keepaspectratio]{../../../app/prototype/screens/results.png}}\par\scriptsize \texttt{UC14}: Kết quả và Khuyến nghị What-if (\texttt{results})\end{minipage}
+    }
+    \caption{Bảng điều khiển Web Vận hành (2/2): Lịch sạc và mô phỏng kịch bản}
+    \label{fig:ui-op-web-2}
+\end{figure}
+
+\subsubsection*{Luồng Chuyển màn hình và Thành phần Tương tác Cốt lõi}
+
+Các màn hình rời rạc được nối thành bốn chuỗi tác nghiệp khép kín; thành phần điều khiển quan trọng và ràng buộc của từng chuỗi được ghi kèm:
+\begin{itemize}[leftmargin=*,nosep]
+    \item \textbf{Thuê -- trả xe dùng chung (\texttt{UC01--05, UC11A}):} \texttt{\#home} $\to$ \texttt{\#map} $\to$ \texttt{\#vehicles} $\to$ \texttt{\#reserve} $\to$ \texttt{\#ticket} $\to$ \texttt{\#pickup} $\to$ \texttt{\#trip}. Thẻ Hub và bộ lọc ẩn xe pin $< 20\%$; phiếu giữ có đồng hồ đếm ngược 15 phút; nút mở khóa chỉ bật khi mã xe khớp chủ phiếu; trong chuyến có thể trả xe vào ô trống hoặc báo sự cố.
+    \item \textbf{Đỗ -- sạc xe cá nhân (\texttt{UC06--07A}):} \texttt{\#home} $\to$ \texttt{\#parking} $\to$ \texttt{\#charging}. Chọn pool đặt ngay hoặc đặt trước, check-in tạo chiếm dụng, gửi yêu cầu sạc rồi dừng chủ động hoặc chờ hoàn tất.
+    \item \textbf{Vận hành hiện trường (\texttt{UC08--12}):} \texttt{\#overview} $\leftrightarrow$ \texttt{\#resources} / \texttt{\#redistribute} / \texttt{\#incidents} / \texttt{\#schedule}, điều hướng qua thanh bên trên web hoặc menu \texttt{\#op-menu} trên di động. Thẻ KPI tự làm mới và gắn huy hiệu Vàng/Đỏ theo \texttt{BR10}, kèm cảnh báo xung đột \texttt{LIM-01}.
+    \item \textbf{Phân tích What-if (\texttt{UC13--14}):} \texttt{\#simulation} $\to$ \texttt{\#results} $\to$ \texttt{\#redistribute}. Chọn 1 trong 5 kịch bản, so sánh tỷ lệ phục vụ cơ sở với kịch bản; nút \textit{Xem phương án điều chuyển} kiểm tra lại kho thực trước khi tạo lệnh.
+\end{itemize}
+
+\FloatBarrier
+\subsection{Mô hình Tương tác: Sơ đồ Tuần tự}\label{sec:sequence}
+
+Theo quy chuẩn UML của học phần, hệ thống xây dựng \textbf{7 sơ đồ tuần tự} tương ứng với năm luồng nghiệp vụ chính (\textit{Thuê và Trả xe}, \textit{Sạc điện}, \textit{Điều chuyển xe}, \textit{Vận hành Hub} và \textit{Mô phỏng What-if}). Mỗi sơ đồ đặt tác nhân ngoài bên trái (\texttt{User} hoặc \texttt{Operator}), phân tách lớp biên giao diện (\texttt{:MobileApp}, \texttt{:OperatorDashboard}, \texttt{:SimulationUI}), lớp điều phối nghiệp vụ và bộ điều hợp thiết bị hiện trường (\texttt{:SimulatedDock} ở hai sơ đồ nhận và trả xe).
+
+Riêng luồng Đặt chỗ đỗ xe cá nhân (\texttt{UC06-S1/S2/S3}) cùng các nhánh ngoại lệ và vòng đời mở rộng (\texttt{UC07A}, \texttt{UC10A/B}, \texttt{UC11A}, \texttt{UC12}) được trình bày chi tiết qua bộ sơ đồ hoạt động ở mục tiếp theo. Bảy sơ đồ tuần tự lần lượt bao phủ: \texttt{SQ01} đặt giữ xe (\texttt{UC03}), \texttt{SQ02} nhận xe qua \texttt{:SimulatedDock} (\texttt{UC04}); \texttt{SQ03} trả xe và chiếm ô đích (\texttt{UC05}), \texttt{SQ04} ghi yêu cầu sạc vào hàng đợi \textit{Queued} (\texttt{UC07}); \texttt{SQ05} lập lệnh điều chuyển \texttt{Planned}, giữ xe nguồn và ô đích (\texttt{UC10}); \texttt{SQ06} phân công xử lý sự cố (\texttt{UC11}) và \texttt{SQ07} chạy mô phỏng trên bản chụp cô lập rồi truy xuất kết quả (\texttt{UC13--UC14}) (\Cref{fig:sq-01}--\Cref{fig:sq-07}).
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[width=1.10\textwidth,height=0.42\textheight,keepaspectratio]{graphics/diagrams/SQ01-Reserve_Vehicle.png}
+    \caption{Sơ đồ tuần tự đặt giữ xe dùng chung (\texttt{SQ01}, \texttt{UC03})}
+    \label{fig:sq-01}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[width=1.10\textwidth,height=0.42\textheight,keepaspectratio]{graphics/diagrams/SQ02-Pick_Up_Vehicle.png}
+    \caption{Sơ đồ tuần tự nhận xe qua trạm khóa (\texttt{SQ02}, \texttt{UC04})}
+    \label{fig:sq-02}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[width=1.10\textwidth,height=0.42\textheight,keepaspectratio]{graphics/diagrams/SQ03-Return_Vehicle.png}
+    \caption{Sơ đồ tuần tự trả xe dùng chung (\texttt{SQ03}, \texttt{UC05})}
+    \label{fig:sq-03}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[width=1.10\textwidth,height=0.42\textheight,keepaspectratio]{graphics/diagrams/SQ04-Request_Charging.png}
+    \caption{Sơ đồ tuần tự đăng ký sạc điện (\texttt{SQ04}, \texttt{UC07})}
+    \label{fig:sq-04}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[width=1.10\textwidth,height=0.42\textheight,keepaspectratio]{graphics/diagrams/SQ05-Redistribute_Vehicles.png}
+    \caption{Sơ đồ tuần tự điều chuyển xe liên Hub (\texttt{SQ05}, \texttt{UC10})}
+    \label{fig:sq-05}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[width=1.10\textwidth,height=0.42\textheight,keepaspectratio]{graphics/diagrams/SQ06-Handle_Operational_Incident.png}
+    \caption{Sơ đồ tuần tự xử lý sự cố vận hành Hub (\texttt{SQ06}, \texttt{UC11})}
+    \label{fig:sq-06}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[width=1.10\textwidth,height=0.42\textheight,keepaspectratio]{graphics/diagrams/SQ07-Run_What_if_Simulation.png}
+    \caption{Sơ đồ tuần tự mô phỏng kịch bản What-if (\texttt{SQ07}, \texttt{UC13}--\texttt{UC14})}
+    \label{fig:sq-07}
+\end{figure}
+
+\FloatBarrier
+\subsection{Mô hình Hành vi: Sơ đồ Hoạt động}\label{sec:activity}
+
+Bộ 7 sơ đồ hoạt động được tổ chức theo các đường bơi (\textit{Swimlanes}) phân định trách nhiệm giữa giao diện ứng dụng, máy chủ xử lý và thiết bị trạm mô phỏng. Mọi nút rẽ nhánh đều gắn điều kiện bảo vệ cụ thể, bảo đảm các nhánh xung đột hoặc ngoại lệ đều dẫn về nút kết thúc hợp lệ. Phạm vi từng sơ đồ: \texttt{AD01} giữ xe nguyên tử 15 phút và nhánh xung đột (\texttt{UC03}); \texttt{AD02} báo hỏng trước khi lấy xe, tuần tự hóa \textit{pickupClaimed} và lỗi mở khóa (\texttt{UC04}); \texttt{AD03} kiểm tra ô trống Hub đích, xác minh khóa và phân loại pin khi trả (\texttt{UC05}); \texttt{AD04} tách đặt chỗ, check-in/out xe cá nhân, quá giờ \texttt{LIM-01} và dừng sạc (\texttt{UC06}, \texttt{UC07}, \texttt{UC07A}, \texttt{UC12}); \texttt{AD05} lập lệnh điều chuyển, cạnh tranh \textit{Depart/Cancel} và xác nhận đến đủ lô (\texttt{UC10}, \texttt{UC10A/B}); \texttt{AD06} cô lập trước khi bảo trì, giữ chuyến mở khi nhận báo cáo giữa chuyến (\texttt{UC11}, \texttt{UC11A}); \texttt{AD07} mô phỏng trên bản chụp cô lập và chỉ áp dụng khuyến nghị sau khi kiểm tra kho thực (\texttt{UC13}, \texttt{UC14}). Các sơ đồ được trình bày tại \Cref{fig:ad-01}--\Cref{fig:ad-07}.
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[width=1.10\textwidth,height=0.92\textheight,keepaspectratio]{graphics/diagrams/AD01-Reserve_Vehicle.png}
+    \caption{Sơ đồ hoạt động đặt giữ xe dùng chung}
+    \label{fig:ad-01}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[width=1.10\textwidth,height=0.92\textheight,keepaspectratio]{graphics/diagrams/AD02-Pick_Up_Vehicle.png}
+    \caption{Sơ đồ hoạt động nhận xe tại Hub}
+    \label{fig:ad-02}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[width=1.10\textwidth,height=0.92\textheight,keepaspectratio]{graphics/diagrams/AD03-Return_Vehicle.png}
+    \caption{Sơ đồ hoạt động trả xe tại Hub đích}
+    \label{fig:ad-03}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[width=1.10\textwidth,height=0.90\textheight,keepaspectratio]{graphics/diagrams/split/AD04-Reserve_Parking_and_Charging-part1.png}
+    \caption{Sơ đồ hoạt động đặt chỗ đỗ, sạc và dừng sạc xe cá nhân (1/2): đặt chỗ đỗ và check-in}
+    \label{fig:ad-04}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[width=1.10\textwidth,height=0.90\textheight,keepaspectratio]{graphics/diagrams/split/AD04-Reserve_Parking_and_Charging-part2.png}
+    \caption{Sơ đồ hoạt động đặt chỗ đỗ, sạc và dừng sạc xe cá nhân (2/2): yêu cầu sạc, dừng sạc và check-out}
+    \label{fig:ad-04b}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[width=1.10\textwidth,height=0.90\textheight,keepaspectratio]{graphics/diagrams/split/AD05-Redistribute_Vehicles-part1.png}
+    \caption{Sơ đồ hoạt động điều chuyển xe liên Hub (1/2): lập lệnh điều chuyển \texttt{Planned}}
+    \label{fig:ad-05}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[width=1.10\textwidth,height=0.90\textheight,keepaspectratio]{graphics/diagrams/split/AD05-Redistribute_Vehicles-part2.png}
+    \caption{Sơ đồ hoạt động điều chuyển xe liên Hub (2/2): xuất phát, hủy lệnh và xác nhận đến Hub đích}
+    \label{fig:ad-05b}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[width=1.10\textwidth,height=0.92\textheight,keepaspectratio]{graphics/diagrams/AD06-Handle_Operational_Incident.png}
+    \caption{Sơ đồ hoạt động xử lý sự cố vận hành}
+    \label{fig:ad-06}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[width=1.10\textwidth,height=0.92\textheight,keepaspectratio]{graphics/diagrams/AD07-Run_What_if_Simulation.png}
+    \caption{Sơ đồ hoạt động mô phỏng What-if}
+    \label{fig:ad-07}
+\end{figure}
+
+\FloatBarrier
+\subsection{Mô hình Hành vi: Sơ đồ Trạng thái}\label{sec:statechart}
+
+Để kiểm soát chuyển đổi trạng thái khi nhiều yêu cầu thực thi đồng thời, nhóm xây dựng sơ đồ tổng quan vòng đời vận hành của xe dùng chung (\Cref{fig:sc-00}) làm điểm neo trực quan, từ đó chi tiết hóa thành ba máy trạng thái hữu hạn cho các thực thể lõi (\Cref{fig:sc-01}--\Cref{fig:sc-03}):
+\begin{itemize}[leftmargin=*,nosep]
+    \item \textbf{Tổng quan vòng đời xe dùng chung (\Cref{fig:sc-00}):} Trước chuyến đi, xe chuyển tuần tự \textit{Sẵn sàng $\to$ Đang giữ $\to$ Đang sử dụng} khi giữ xe thành công và trạm khóa xác nhận mở khóa. Sau khi trả xe an toàn, xe quay về \textit{Sẵn sàng} nếu pin $\ge 20\%$, hoặc chuyển sang \textit{Cần sạc} nếu pin $< 20\%$; khi phát hiện lỗi, xe bị cô lập sang \textit{Gặp lỗi} và \textit{Đang bảo trì} trước khi kiểm tra đạt chuẩn hoặc ngừng phục vụ.
+\end{itemize}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.74\textwidth,height=0.33\textheight,keepaspectratio]{graphics/diagrams/sc00-vong-doi-xe.png}
+    \caption{Tổng quan vòng đời chuyển trạng thái của phương tiện dùng chung}
+    \label{fig:sc-00}
+\end{figure}
+
+Ba máy trạng thái chi tiết hóa toàn bộ điều kiện bảo vệ và phân nhánh gồm:
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \textbf{Vòng đời Phương tiện Điện:} Mô hình hóa 10 trạng thái chuẩn (\texttt{Available}, \texttt{Reserved}, \texttt{InUse}, \texttt{Needs\allowbreak Charging}, \texttt{Charging}, \texttt{Transfer\allowbreak Held}, \texttt{InTransit}, \texttt{Faulty}, \texttt{Maintenance}, \texttt{Retired}). Điều kiện chuyển đổi phân biệt xe dùng chung (cho thuê và điều chuyển) với xe cá nhân (chỉ tham gia đỗ/sạc), đồng thời chặn chuyển về \texttt{Available} khi chưa nghiệm thu sự cố hoặc pin $< 20\%$.
+    \item \textbf{Vòng đời Cổng sạc:} Bao gồm 9 trạng thái (\texttt{Idle}, \texttt{Reserved}, \texttt{Starting}, \texttt{Charging}, \texttt{Stopping}, \texttt{Complete}, \texttt{Fault}, \texttt{Repair}, \texttt{Retired}), phân tách trạng thái \texttt{Complete} (đã ngắt điện, giữ đầu nối chờ rút) và duy trì khóa cô lập cổng \texttt{Fault/Repair}.    \item \textbf{Vòng đời Đặt giữ và Chuyến đi:} Quản lý song hành vòng đời phiếu giữ xe (\texttt{Pending}, \texttt{Reserved}, \texttt{Fulfilled}, \texttt{Cancelled}, \texttt{Expired}) với cờ \texttt{pickupClaimed} và vòng đời chuyến đi (\texttt{Active}, \texttt{Completed}). Sự cố báo giữa chuyến (\texttt{UC11A}) không tự động đóng chuyến đang \texttt{Active}.
+\end{enumerate}
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[width=1.10\textwidth,height=0.90\textheight,keepaspectratio]{graphics/diagrams/SC01-Vehicle_State_Machine.png}
+    \caption{Sơ đồ máy trạng thái vòng đời phương tiện điện}
+    \label{fig:sc-01}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[width=1.10\textwidth,height=0.90\textheight,keepaspectratio]{graphics/diagrams/SC02-Charging_Point_State_Machine.png}
+    \caption{Sơ đồ máy trạng thái vòng đời cổng sạc}
+    \label{fig:sc-02}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \widegraphics[width=1.10\textwidth,height=0.90\textheight,keepaspectratio]{graphics/diagrams/SC03-Reservation_and_Trip_State_Machine.png}
+    \caption{Sơ đồ máy trạng thái đặt giữ và chuyến đi}
+    \label{fig:sc-03}
+\end{figure}

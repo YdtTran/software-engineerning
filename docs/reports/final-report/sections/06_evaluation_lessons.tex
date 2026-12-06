@@ -1,0 +1,80 @@
+% ===================================================
+% CHƯƠNG 6: ĐÁNH GIÁ, BÀI HỌC KINH NGHIỆM VÀ HƯỚNG PHÁT TRIỂN
+% Nguồn: docs/references/04_BTL_SoftwareEngineering_HK261.pdf, docs/audits/post-merge/,
+%        docs/architecture/MINH_DEMO_GUIDE.md, docs/diagrams/deployment/README-deployment.md
+% ===================================================
+\section{Đánh giá, Bài học Kinh nghiệm và Hướng Phát triển}
+
+Chương cuối đối chiếu báo cáo với từng yêu cầu của đề bài, nêu các giới hạn của phiên bản MVP cùng hướng nâng cấp, và tổng kết bài học kinh nghiệm của nhóm.
+
+% ---------------------------------------------------
+\subsection{Đối chiếu Mức độ Đáp ứng Yêu cầu Đề bài}
+
+\Cref{tab:eval-criteria} liệt kê từng nội dung đề bài yêu cầu cho các lần nộp \#1, \#2, \#3 và bản cuối, kèm vị trí trình bày trong báo cáo; các mục có ghi \textit{(điểm cộng)} là phần khuyến khích.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.4cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{5.9cm}}
+\caption{Đối chiếu nội dung báo cáo với yêu cầu đề bài CO3001} \label{tab:eval-criteria} \\
+\toprule
+\textbf{Yêu cầu của đề bài} & \textbf{Vị trí} & \textbf{Kết quả} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Yêu cầu của đề bài} & \textbf{Vị trí} & \textbf{Kết quả} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\#1 -- Bối cảnh, bên liên quan, mục tiêu và phạm vi & \Cref{sec:context}, \Cref{sec:stakeholders} & Đạt: 5 nhóm bên liên quan, 4 tác nhân, ranh giới trong/ngoài phạm vi. \\
+\#1 -- Sơ đồ Use Case toàn hệ thống & \Cref{sec:uc-model} & Đạt: 1 sơ đồ tổng quan và 6 sơ đồ theo luồng, 25 Use Case. \\
+\#1 -- Đặc tả Use Case theo người phụ trách & \Cref{sec:uc-spec}, \Cref{tab:team-ownership} & Đạt: 6 bảng đặc tả đủ 11 trường; người phụ trách ghi ở \Cref{tab:team-ownership}. \\
+\#1 -- Yêu cầu chức năng phi tương tác \textit{(điểm cộng)} & \Cref{sec:nonint-fr} & Đạt: 4 cơ chế tự động \texttt{FR-NI01..04}. \\
+\#1 -- Yêu cầu phi chức năng & \Cref{sec:nfr} & Đạt: 6 nhóm theo ISO/IEC~25010 và \texttt{BR01--BR17}; ngưỡng hiệu năng chưa đo tải thực tế. \\
+\midrule
+\#2 -- Thiết kế giao diện (mockup) & \Cref{sec:ui} & Đạt: 26 màn hình cho người dùng và nhân viên vận hành. \\
+\#2 -- Sơ đồ tuần tự & \Cref{sec:sequence} & Đạt: 7 sơ đồ. \\
+\#2 -- Sơ đồ hoạt động & \Cref{sec:activity} & Đạt: 7 sơ đồ có đường bơi. \\
+\#2 -- Sơ đồ trạng thái \textit{(điểm cộng)} & \Cref{sec:statechart} & Đạt: 1 sơ đồ tổng quan và 3 máy trạng thái. \\
+\midrule
+\#3 -- Góc nhìn triển khai & \Cref{sec:deployment} & Đạt: sơ đồ triển khai và phân tích nút. \\
+\#3 -- Góc nhìn phát triển/hiện thực & \Cref{sec:development} & Đạt: sơ đồ thành phần, sơ đồ gói và ma trận truy vết module. \\
+\#3 -- Sơ đồ lớp và mô tả mọi phương thức & \Cref{sec:class}, \Cref{sec:methods} & Đạt: 19 lớp, mô tả 18/18 phương thức. \\
+\#3 -- Test case \textit{(điểm cộng)} & \Cref{sec:testing} & Đạt: 10 kịch bản trọng yếu và bộ kiểm thử tự động. \\
+\midrule
+Bản cuối -- Trình diễn bằng chuỗi màn hình & \Cref{sec:demo} & Đạt: 13 ảnh chụp từ ứng dụng Android và web đang chạy. \\
+Bản cuối -- Khai báo sử dụng Generative AI & \Cref{sec:genai} & Đạt: công cụ, phạm vi và mức đóng góp. \\
+Làm việc nhóm -- Phân công và đánh giá thành viên & \Cref{tab:team-ownership}, \Cref{sec:teamwork} & Đạt: 4 thành viên đều hoàn thành phần việc. \\
+\end{longtable}
+}
+
+% ---------------------------------------------------
+\subsection{Hạn chế Hiện tại và Hướng Phát triển}
+
+Phiên bản MVP đã minh họa được các luồng nghiệp vụ chính trên Android và web, giải quyết bài toán tranh chấp tài nguyên và chống lặp yêu cầu. Tuy vậy, hệ thống vẫn còn các giới hạn sau:
+
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \textbf{Thiết bị giả lập và phần việc còn giới hạn:} Các thao tác xác nhận mở khóa trạm, đóng/ngắt trụ sạc chạy qua bộ giả lập trong tiến trình máy chủ. Hai bước kích hoạt phiên sạc và xác nhận tháo kết nối, cùng bước xác minh cách ly thiết bị, mới xử lý ở tầng dịch vụ (chưa mở API công khai và chưa nối phần cứng thật); tích hợp IoT thật và gửi thông báo qua dịch vụ ngoài chưa được triển khai.
+    \item \textbf{Chức năng ngoài phạm vi MVP:} Đăng ký tài khoản tự phục vụ, thanh toán trực tuyến và ứng dụng riêng cho kỹ thuật viên chưa có; tài khoản và xe cá nhân được cấp sẵn để phục vụ trình diễn.
+    \item \textbf{Dữ liệu giả lập:} Nhóm chưa có dữ liệu vận hành thực tế tại ĐHQG-HCM để đối chiếu nhu cầu thuê xe, công suất sạc và kiểm chứng độ chính xác của kết quả mô phỏng \textit{What-if}.
+    \item \textbf{Độ phủ kiểm thử trong tình huống thực tế:} Các kịch bản mất kết nối giữa chừng và nhiều người dùng thật cùng đặt một tài nguyên cần được kiểm thử sâu hơn.
+    \item \textbf{Hạ tầng đơn nút:} Máy chủ và tệp SQLite chạy trên một máy duy nhất (\Cref{sec:deployment}); phiên đăng nhập lưu trong bộ nhớ và danh mục Hub chưa lưu tọa độ địa lý trong cơ sở dữ liệu.
+\end{enumerate}
+
+\noindent\textbf{Định hướng phát triển:}
+\begin{itemize}[leftmargin=*,nosep]
+    \item \textit{Tích hợp phần cứng IoT thực và hoàn thiện API sạc:} Triển khai giao thức \textbf{OCPP~1.6/2.0.1} cho trụ sạc và \textbf{MQTT} cho khóa xe, đồng thời mở đầy đủ endpoint REST cho bước cấp điện và xác nhận rút phích.
+    \item \textit{Bổ sung dữ liệu thực tế và kiểm thử nâng cao:} Thu thập dữ liệu di chuyển tại ĐHQG-HCM để hiệu chuẩn bộ máy \textit{What-if}, đo tải hiệu năng ($\le 2\,\text{s}$, $\le 5\,\text{s}$) và mở rộng kiểm thử cho các tình huống đứt kết nối.
+    \item \textit{Mở rộng hạ tầng và tính năng người dùng:} Chuyển từ SQLite đơn nút sang \textbf{PostgreSQL} kết hợp \textbf{Redis}, tích hợp \textbf{OAuth2/OIDC}, thông báo đẩy (\textbf{FCM}), đăng ký tự phục vụ và ứng dụng kỹ thuật viên.
+\end{itemize}
+
+% ---------------------------------------------------
+\subsection{Bài học Kinh nghiệm của Nhóm}
+
+Qua quá trình phân tích, thiết kế, ghép luồng và trình diễn sản phẩm, nhóm rút ra bốn bài học:
+
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \textbf{Phân chia công việc rõ ràng theo từng module:} Với mỗi phân hệ, cần thống nhất sớm người phụ trách, đầu ra cần bàn giao và tiêu chí hoàn thành bám sát yêu cầu nghiệp vụ.
+    \item \textbf{Thống nhất điểm nối và giữ nhất quán dữ liệu giữa các module:} Cần chốt sớm dữ liệu đầu vào, kết quả trả về và cách xử lý lỗi ở các điểm giao nhau, đặc biệt khi nhiều phân hệ cùng cập nhật một tài nguyên. Với tác vụ có gọi thiết bị, không giữ khóa ghi SQLite trong lúc chờ phản hồi mà tách thành giao dịch giữ chỗ -- gọi thiết bị -- giao dịch hoàn tất để tránh tắc nghẽn và mất nhất quán.
+    \item \textbf{Tích hợp theo từng đợt nhỏ từ giao diện đến backend:} Ghép sớm từng luồng khép kín từ ứng dụng Android/web đến máy chủ rồi đối chiếu với kịch bản nghiệp vụ giúp phát hiện kịp thời các điểm lệch yêu cầu trước buổi trình diễn.
+    \item \textbf{Chủ động trao đổi để phát hiện vấn đề sớm:} Khi thành viên chỉ làm theo yêu cầu được giao mà ít chủ động đặt câu hỏi hoặc nêu bất cập, các luồng dễ bị lệch khi tích hợp; giao tiếp cởi mở và rà soát chéo thường xuyên giúp giảm đáng kể chi phí sửa lỗi về sau.
+\end{enumerate}
